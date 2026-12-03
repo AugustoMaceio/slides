@@ -9,6 +9,9 @@
 * [BPM em Governança](https://augustomaceio.github.io/slides/goti/goti-bpm.html)
 * [BPMN](https://augustomaceio.github.io/slides/goti/bpmn.html)
 
+### APSI - Análise e Projeto de Sistemas de Informação de TI (BSI):
+* [Testes de Software](https://augustomaceio.github.io/slides/testes.html)
+* 
 ### TEIPI - Tópicos Especiais de Informática e Projeto Integrador (Técnico em Desenvolvimento):
 * [Python base para IA](https://augustomaceio.github.io/slides/teipi/py-base-ia.html)
 * [Webscrapping, Automação e Testes com Playwright (versão Python)](https://augustomaceio.github.io/slides/teipi/pw_automacao.html)
