@@ -1,0 +1,3095 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto Integrado: ITIL 4 e ISO/IEC 27001 · IFAL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* @MIRA:THEME:START */
+        :root {
+            --mira-primary: #2F9E41;
+            --mira-bg: #F8FAF7;
+            --mira-text: #16201A;
+            --mira-text-soft: rgba(22, 32, 26, 0.72);
+            --mira-text-softer: rgba(22, 32, 26, 0.50);
+            --mira-card-bg: rgba(255, 255, 255, 0.88);
+            --mira-card-border: rgba(47, 158, 65, 0.14);
+            --mira-glow-soft: rgba(47, 158, 65, 0.10);
+            --mira-glow-strong: rgba(47, 158, 65, 0.20);
+            --mira-icon-bg: rgba(47, 158, 65, 0.12);
+            --mira-icon-border: rgba(47, 158, 65, 0.32);
+            --mira-pill-bg: rgba(0, 0, 0, 0.03);
+            --mira-pill-border: rgba(0, 0, 0, 0.08);
+            --mira-stage-glow: rgba(47, 158, 65, 0.05);
+            --mira-accent-2: #C8191E;
+            --mira-accent-3: #1E6B8F;
+            --mira-accent-4: #E0A100;
+            --mira-ink-red: #C8191E;
+            --mira-ink-blue: #0000FF;
+        }
+
+        body {
+            background: var(--mira-bg);
+            min-height: 100vh;
+            color: var(--mira-text);
+            font-family: 'Inter', sans-serif;
+            font-size: 1.12rem;
+            line-height: 1.55;
+        }
+
+        .primary-color {
+            color: var(--mira-primary);
+        }
+
+        .primary-bg {
+            background: var(--mira-primary);
+        }
+
+        .accent-color {
+            color: var(--mira-accent-2);
+        }
+
+        .glass-card {
+            background: var(--mira-card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--mira-card-border);
+            box-shadow: 0 12px 36px var(--mira-glow-soft);
+            transition: all 0.3s ease;
+            border-radius: 1rem;
+        }
+
+        .glass-card:hover {
+            box-shadow: 0 24px 48px var(--mira-glow-strong);
+        }
+
+        .icon-hero {
+            width: 52px;
+            height: 52px;
+            border-radius: 15px;
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            background: var(--mira-icon-bg);
+            border: 1px solid var(--mira-icon-border);
+        }
+
+        .attribute-pill {
+            background: var(--mira-pill-bg);
+            border: 1px solid var(--mira-pill-border);
+            transition: all 0.25s ease;
+            border-radius: 9999px;
+            padding: 8px 16px;
+            font-size: 1rem;
+        }
+
+        .attribute-pill:hover {
+            background: var(--mira-icon-bg);
+            border-color: var(--mira-icon-border);
+            transform: translateY(-3px);
+        }
+
+        .anim-stage {
+            width: 100%;
+            height: clamp(340px, 48vh, 520px);
+            background: radial-gradient(circle at 50% 50%, var(--mira-stage-glow), transparent 70%);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .anim-stage svg {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .stage-ctrl {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .stage-ctrl button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--mira-pill-bg);
+            border: 1px solid var(--mira-pill-border);
+            color: var(--mira-text-soft);
+            border-radius: 9999px;
+            padding: 5px 12px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .stage-ctrl button:hover {
+            background: var(--mira-icon-bg);
+            color: var(--mira-primary);
+        }
+
+        .stage-ctrl button.paused {
+            background: var(--mira-icon-bg);
+            border-color: var(--mira-icon-border);
+            color: var(--mira-primary);
+        }
+
+        .stage-ctrl .ctrl-count {
+            min-width: 52px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--mira-text-softer);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .text-soft {
+            color: var(--mira-text-soft);
+        }
+
+        .text-softer {
+            color: var(--mira-text-softer);
+        }
+
+        @keyframes mira-pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.08);
+                opacity: 0.85;
+            }
+        }
+
+        @keyframes mira-float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* @MIRA:THEME:END */
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        #mira-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            width: 0%;
+            background: linear-gradient(90deg, var(--mira-primary), var(--mira-accent-2), var(--mira-primary));
+            background-size: 200% 100%;
+            animation: mira-shimmer 2s linear infinite;
+            z-index: 9999;
+            transition: width 0.1s linear;
+            box-shadow: 0 0 10px var(--mira-glow-strong);
+        }
+
+        @keyframes mira-shimmer {
+            0% {
+                background-position: -200% center;
+            }
+
+            100% {
+                background-position: 200% center;
+            }
+        }
+
+        #mira-next {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--mira-primary);
+            color: var(--mira-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: none;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.3s ease;
+            z-index: 9998;
+            box-shadow: 0 4px 20px var(--mira-glow-strong);
+        }
+
+        #mira-next.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #mira-next:hover {
+            transform: translateY(-3px) scale(1.1);
+        }
+
+        #capa-stage {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        #capa-stage svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #ifal-mark {
+            width: 84px;
+            height: 110px;
+            display: block;
+            margin: 0 auto 14px;
+        }
+
+        .ifal-band {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 6px;
+            z-index: 5;
+            background: linear-gradient(90deg, var(--mira-primary) 0 85%, var(--mira-accent-2) 85% 100%);
+        }
+
+        .nivel-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            font-weight: 800;
+            color: var(--mira-primary);
+            background: var(--mira-icon-bg);
+            border: 1px solid var(--mira-icon-border);
+            border-radius: 9999px;
+            padding: 4px 14px;
+        }
+
+        .nivel-dots {
+            display: inline-flex;
+            gap: 5px;
+            margin-left: 4px;
+        }
+
+        .nivel-dots i {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--mira-icon-border);
+            display: block;
+        }
+
+        .nivel-dots i.on {
+            background: var(--mira-primary);
+        }
+
+        .pill-sm {
+            border-radius: 14px;
+            padding: 8px 12px;
+            font-size: 0.94rem;
+        }
+
+        .attribute-pill.pill-on {
+            background: var(--mira-icon-bg);
+            border-color: var(--mira-primary);
+            box-shadow: 0 6px 18px var(--mira-glow-strong);
+            transform: translateY(-3px);
+        }
+
+        .ciclo-item {
+            transition: all 0.35s ease;
+            border: 1px solid var(--mira-card-border);
+        }
+
+        .ciclo-item.on {
+            border-color: var(--mira-primary);
+            box-shadow: 0 0 0 2px var(--mira-glow-strong), 0 14px 32px var(--mira-glow-strong);
+            transform: translateY(-4px);
+        }
+
+        tr.ciclo-row {
+            transition: background 0.3s ease;
+        }
+
+        tr.ciclo-row.on {
+            background: var(--mira-icon-bg);
+        }
+
+        .cta-beacon {
+            animation: ctaGlow 2.6s ease-in-out infinite;
+        }
+
+        @keyframes ctaGlow {
+
+            0%,
+            100% {
+                box-shadow: 0 12px 36px var(--mira-glow-soft);
+            }
+
+            50% {
+                box-shadow: 0 0 0 4px var(--mira-glow-strong), 0 22px 48px var(--mira-glow-strong);
+            }
+        }
+
+        .dk-spin {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: dkSpin 18s linear infinite;
+        }
+
+        .dk-spin-rev {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: dkSpinRev 18s linear infinite;
+        }
+
+        @keyframes dkSpin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes dkSpinRev {
+            to {
+                transform: rotate(-360deg);
+            }
+        }
+
+        .dk-q {
+            opacity: 0;
+            animation: dkQin 0.7s ease forwards, dkQfloat 5s ease-in-out infinite;
+            animation-delay: calc(0.3s + var(--i) * 0.45s), calc(1.1s + var(--i) * 0.45s);
+        }
+
+        @keyframes dkQin {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @keyframes dkQfloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+                box-shadow: 0 12px 36px var(--mira-glow-soft);
+            }
+
+            50% {
+                transform: translateY(-5px);
+                box-shadow: 0 18px 40px var(--mira-glow-strong);
+            }
+        }
+
+        .bar-pulse {
+            animation: barBreath 2.8s ease-in-out infinite;
+        }
+
+        @keyframes barBreath {
+
+            0%,
+            100% {
+                opacity: 0.92;
+            }
+
+            50% {
+                opacity: 1;
+                filter: brightness(1.08);
+            }
+        }
+
+        /* Cartões explicativos sob a animação (tecla T) */
+        .cards-reveal {
+            position: relative;
+        }
+
+        .cards-reveal>.grid>* {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+
+        .cards-reveal.on>.grid>* {
+            opacity: 1;
+            transform: none;
+        }
+
+        .cards-reveal>.grid>*:nth-child(2) {
+            transition-delay: 0.12s;
+        }
+
+        .cards-reveal>.grid>*:nth-child(3) {
+            transition-delay: 0.24s;
+        }
+
+        .reveal-hint {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            text-align: center;
+            font-size: 12px;
+            color: var(--mira-text-softer);
+            opacity: 0.65;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .reveal-hint kbd {
+            font-family: inherit;
+            font-weight: 700;
+            border: 1px solid var(--mira-pill-border);
+            border-radius: 6px;
+            padding: 1px 6px;
+            margin-right: 4px;
+            background: var(--mira-card-bg);
+        }
+
+        .cards-reveal.on .reveal-hint {
+            opacity: 0;
+        }
+
+        .glass-card p b {
+            color: var(--mira-text);
+            font-weight: 800;
+        }
+
+        /* Quiz interativo */
+        .quiz-opt {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            text-align: left;
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: var(--mira-card-bg);
+            border: 2px solid var(--mira-pill-border);
+            cursor: pointer;
+            font-size: 1.02rem;
+            line-height: 1.4;
+            color: var(--mira-text);
+            transition: background 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+        }
+
+        .quiz-opt:hover {
+            border-color: var(--mira-primary);
+        }
+
+        .quiz-let {
+            flex: 0 0 auto;
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            background: var(--mira-icon-bg);
+            border: 1px solid var(--mira-icon-border);
+            color: var(--mira-primary);
+        }
+
+        .quiz:not(.respondido) .quiz-opt {
+            animation: quizPulse 4s ease-in-out infinite;
+        }
+
+        .quiz:not(.respondido) .quiz-opt:nth-child(2) {
+            animation-delay: 1s;
+        }
+
+        .quiz:not(.respondido) .quiz-opt:nth-child(3) {
+            animation-delay: 2s;
+        }
+
+        .quiz:not(.respondido) .quiz-opt:nth-child(4) {
+            animation-delay: 3s;
+        }
+
+        @keyframes quizPulse {
+
+            0%,
+            70%,
+            100% {
+                box-shadow: 0 0 0 0 transparent;
+            }
+
+            35% {
+                box-shadow: 0 0 0 4px var(--mira-glow-strong);
+            }
+        }
+
+        .quiz-q-icon {
+            animation: quizFloat 3.2s ease-in-out infinite;
+        }
+
+        @keyframes quizFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0);
+            }
+
+            50% {
+                transform: translateY(-5px) rotate(-6deg);
+            }
+        }
+
+        .quiz.respondido .quiz-opt {
+            cursor: default;
+            opacity: 0.6;
+        }
+
+        .quiz-opt.certa {
+            opacity: 1 !important;
+            background: var(--mira-icon-bg);
+            border-color: var(--mira-primary);
+        }
+
+        .quiz-opt.certa .quiz-let {
+            background: var(--mira-primary);
+            color: var(--mira-bg);
+        }
+
+        .quiz-opt.errada {
+            opacity: 1 !important;
+            background: color-mix(in srgb, var(--mira-accent-2) 8%, transparent);
+            border-color: var(--mira-accent-2);
+        }
+
+        .quiz-opt.errada .quiz-let {
+            background: var(--mira-accent-2);
+            color: var(--mira-bg);
+        }
+
+        .quiz-fb {
+            border-top: 1px solid var(--mira-pill-border);
+            padding-top: 12px;
+        }
+
+        .quiz-fb[hidden] {
+            display: none;
+        }
+
+        .quiz-retry {
+            cursor: pointer;
+        }
+
+        /* Barra de anotação e canvas */
+        body>section {
+            position: relative;
+        }
+
+        canvas.mira-ink {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 40;
+            pointer-events: none;
+        }
+
+        body.inking canvas.mira-ink {
+            pointer-events: auto;
+            cursor: crosshair;
+            touch-action: none;
+        }
+
+        #ink-bar {
+            position: fixed;
+            left: 24px;
+            bottom: 28px;
+            z-index: 9998;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: var(--mira-card-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--mira-card-border);
+            border-radius: 9999px;
+            padding: 5px 8px;
+            box-shadow: 0 6px 22px var(--mira-glow-soft);
+        }
+
+        #ink-bar button {
+            width: 36px;
+            height: 36px;
+            border-radius: 9999px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--mira-text-soft);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        #ink-bar button:hover {
+            background: var(--mira-icon-bg);
+            color: var(--mira-primary);
+        }
+
+        #ink-bar button.on {
+            background: var(--mira-icon-bg);
+            border-color: var(--mira-primary);
+            color: var(--mira-primary);
+        }
+
+        #ink-bar .ink-sep {
+            width: 1px;
+            height: 22px;
+            background: var(--mira-card-border);
+            margin: 0 3px;
+        }
+
+        #ink-bar .ink-sw {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--mira-card-bg);
+            box-shadow: 0 0 0 1px var(--mira-card-border);
+        }
+
+        #ink-bar button.on .ink-sw {
+            box-shadow: 0 0 0 2px var(--mira-primary);
+        }
+
+        #ink-bar .ink-extra {
+            display: none;
+            align-items: center;
+            gap: 4px;
+        }
+
+        body.inking #ink-bar .ink-extra {
+            display: flex;
+        }
+
+        body.capturando .stage-ctrl {
+            visibility: hidden;
+        }
+
+        #ink-hint {
+            position: fixed;
+            left: 50%;
+            bottom: 28px;
+            transform: translateX(-50%);
+            z-index: 9998;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--mira-primary);
+            background: var(--mira-card-bg);
+            border: 1px solid var(--mira-icon-border);
+            border-radius: 9999px;
+            padding: 6px 14px;
+            display: none;
+        }
+
+        body.inking #ink-hint {
+            display: block;
+        }
+
+        .syntax-box {
+            font-family: 'Courier New', monospace;
+            font-size: 0.96rem;
+            background: var(--mira-pill-bg);
+            border: 1px solid var(--mira-pill-border);
+            border-left: 4px solid var(--mira-primary);
+            border-radius: 10px;
+            padding: 12px 16px;
+            color: var(--mira-text);
+        }
+
+        .syntax-box .kw {
+            color: var(--mira-primary);
+            font-weight: 700;
+        }
+
+        .syntax-box .cm {
+            color: var(--mira-text-softer);
+        }
+
+        .code-chip {
+            font-family: 'Courier New', monospace;
+            font-size: 0.86em;
+            font-weight: 700;
+            background: var(--mira-icon-bg);
+            border: 1px solid var(--mira-icon-border);
+            color: var(--mira-primary);
+            border-radius: 6px;
+            padding: 1px 7px;
+        }
+
+        #ponte4-stage {
+            height: clamp(270px, 38vh, 410px);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="mira-progress"></div>
+    <button id="mira-next" aria-label="Próximo slide">
+        <i data-lucide="chevron-down" class="w-6 h-6" id="mira-next-icon"></i>
+    </button>
+
+    <div id="ink-bar" aria-label="Ferramentas de anotação">
+        <button type="button" data-tool="pen" title="Caneta (P)"><i data-lucide="pen-line" class="w-4 h-4"></i></button>
+        <button type="button" data-tool="marker" title="Marca-texto (M)"><i data-lucide="highlighter"
+                class="w-4 h-4"></i></button>
+        <div class="ink-extra">
+            <span class="ink-sep"></span>
+            <button type="button" data-color="--mira-primary" title="Verde"><span class="ink-sw"
+                    style="background:var(--mira-primary);"></span></button>
+            <button type="button" data-color="--mira-ink-red" title="Vermelho"><span class="ink-sw"
+                    style="background:var(--mira-ink-red);"></span></button>
+            <button type="button" data-color="--mira-ink-blue" title="Azul"><span class="ink-sw"
+                    style="background:var(--mira-ink-blue);"></span></button>
+            <button type="button" data-color="--mira-text" title="Preto"><span class="ink-sw"
+                    style="background:var(--mira-text);"></span></button>
+            <span class="ink-sep"></span>
+            <button type="button" data-act="undo" title="Desfazer (Z)"><i data-lucide="undo-2"
+                    class="w-4 h-4"></i></button>
+            <button type="button" data-act="clear" title="Limpar slide (L)"><i data-lucide="eraser"
+                    class="w-4 h-4"></i></button>
+            <button type="button" data-act="clear-all" title="Limpar todos"><i data-lucide="trash-2"
+                    class="w-4 h-4"></i></button>
+            <button type="button" data-act="off" title="Sair (Esc)"><i data-lucide="x" class="w-4 h-4"></i></button>
+            <span class="ink-sep"></span>
+            <button type="button" data-act="captura" title="Capturar este slide com as anotações"><i
+                    data-lucide="camera" class="w-4 h-4"></i></button>
+            <button type="button" data-act="branco" title="Inserir slide em branco após este"><i data-lucide="file-plus"
+                    class="w-4 h-4"></i></button>
+            <button type="button" data-act="pdf" title="Gerar PDF com os slides capturados"><i data-lucide="file-down"
+                    class="w-4 h-4"></i></button>
+            <button type="button" data-act="pdfall" title="Gerar PDF com todos os slides"><i data-lucide="files"
+                    class="w-4 h-4"></i></button>
+        </div>
+    </div>
+    <div id="ink-hint">Modo anotação: desenhe sobre o slide · Esc para sair</div>
+
+    <!-- ============ S1: CAPA ============ -->
+    <section id="s1" class="min-h-screen flex flex-col items-center justify-center relative overflow-hidden px-6">
+        <!-- @MIRA:SIZE 3/10 -->
+        <div id="capa-stage"><svg id="capa-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMax slice"></svg></div>
+        <div class="relative z-10 text-center max-w-4xl" data-aos="fade-up">
+            <p class="attribute-pill inline-block px-5 py-2 text-sm tracking-widest uppercase text-soft mb-6">Governança
+                de TI · Sistemas de Informação</p>
+            <h1 class="text-5xl md:text-7xl font-black leading-tight mb-5">
+                Projeto Integrado<br>
+                <span class="primary-color">implantação com ITIL 4 e ISO 27001</span>
+            </h1>
+            <p class="text-xl text-soft max-w-3xl mx-auto mb-7">Do diagnóstico de governança à operação de serviços
+                segura, proporcional ao porte e auditável com evidências</p>
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-8">
+                <span class="attribute-pill px-4 py-2 text-sm font-semibold"><i data-lucide="layers"
+                        class="inline w-4 h-4 mr-1 primary-color"></i>ITIL 4 na Operação</span>
+                <span class="attribute-pill px-4 py-2 text-sm font-semibold"><i data-lucide="shield-check"
+                        class="inline w-4 h-4 mr-1 primary-color"></i>SGSI ISO/IEC 27001:2022</span>
+                <span class="attribute-pill px-4 py-2 text-sm font-semibold"><i data-lucide="git-branch"
+                        class="inline w-4 h-4 mr-1 primary-color"></i>Roadmap e BSC de TI</span>
+            </div>
+            <div class="flex items-center justify-center gap-3 text-softer text-sm">
+                <img src="assets/copy_of_IFALvertical.png" alt="Instituto Federal de Alagoas"
+                    style="height: 52px; width: auto;" class="mr-2">
+                <i data-lucide="user" class="w-4 h-4 primary-color"></i> Prof. Augusto César
+                <span class="opacity-40">|</span>
+                <i data-lucide="school" class="w-4 h-4 primary-color"></i> IFAL Maceió · Governança de TI
+            </div>
+        </div>
+        <div class="absolute top-6 left-1/2 -translate-x-1/2 text-softer text-xs tracking-widest uppercase z-10">Setas
+            mudam slide · Espaço avança passo · T exibe notas</div>
+        <div class="ifal-band"></div>
+    </section>
+
+    <!-- ============ S2: ROTEIRO ============ -->
+    <section id="s2" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-6xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-2">
+                <h2 class="text-4xl md:text-5xl font-bold mb-1">Roteiro da <span
+                        class="primary-color italic">implantação</span></h2>
+                <p class="text-softer italic text-lg">Quatro atos para transformar sintomas técnicos em implantação
+                    estruturada</p>
+            </div>
+            <div class="glass-card p-4 md:p-5 relative">
+                <!-- @MIRA:SIZE 3/10 -->
+                <div class="anim-stage" id="roteiro-stage">
+                    <svg id="roteiro-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div class="stage-ctrl" data-stage="roteiro">
+                    <button type="button" data-act="prev" title="Passo anterior"
+                        aria-label="Passo anterior">&lt;&lt;</button>
+                    <button type="button" data-act="toggle" title="Pausar ou continuar"
+                        aria-label="Pausar ou continuar">Pausar</button>
+                    <button type="button" data-act="next" title="Próximo passo"
+                        aria-label="Próximo passo">&gt;&gt;</button>
+                    <span class="ctrl-count">1 / 8</span>
+                    <button type="button" data-act="replay" title="Reiniciar a animação"><i data-lucide="rotate-cw"
+                            class="w-4 h-4"></i>Replay</button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-3">
+                    <a href="#s3" id="roteiro-pill-0" class="attribute-pill pill-sm text-center block cursor-pointer">
+                        <i data-lucide="compass" class="w-5 h-5 primary-color mx-auto mb-1"></i>
+                        <p class="font-bold">1. Arquitetura</p>
+                        <p class="text-xs text-softer mt-0.5">Diagnóstico e 3 camadas</p>
+                    </a>
+                    <a href="#s5" id="roteiro-pill-1" class="attribute-pill pill-sm text-center block cursor-pointer">
+                        <i data-lucide="shield-alert" class="w-5 h-5 primary-color mx-auto mb-1"></i>
+                        <p class="font-bold">2. Duplo Motor</p>
+                        <p class="text-xs text-softer mt-0.5">SVS, SGSI, riscos e SoA</p>
+                    </a>
+                    <a href="#s8" id="roteiro-pill-2" class="attribute-pill pill-sm text-center block cursor-pointer">
+                        <i data-lucide="workflow" class="w-5 h-5 primary-color mx-auto mb-1"></i>
+                        <p class="font-bold">3. Quatro Pontes</p>
+                        <p class="text-xs text-softer mt-0.5">Incidentes, IAM, RFC e SLA</p>
+                    </a>
+                    <a href="#s12" id="roteiro-pill-3" class="attribute-pill pill-sm text-center block cursor-pointer">
+                        <i data-lucide="award" class="w-5 h-5 primary-color mx-auto mb-1"></i>
+                        <p class="font-bold">4. Ondas e BSC</p>
+                        <p class="text-xs text-softer mt-0.5">Playbook, 24 meses e BSC</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S3: MISSÃO DO PROJETO INTEGRADOR (GRID + SINTAXE) ============ -->
+    <section id="s3" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-6xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-3">
+                <span class="nivel-chip">Ato 1 · Fundamentos <span class="nivel-dots"><i
+                            class="on"></i><i></i><i></i><i></i></span></span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-1">Como desenhar <span class="primary-color italic">um
+                        projeto coerente</span></h2>
+                <p class="text-softer italic text-lg">Não empilhe siglas: mostre como cada prática se encaixa para
+                    resolver dores reais</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4" data-ciclo>
+                <div class="glass-card p-5 flex flex-col gap-3 ciclo-item" data-item>
+                    <div class="icon-hero"><i data-lucide="search-check" class="w-6 h-6 primary-color"></i></div>
+                    <h3 class="text-2xl font-bold">Sintoma não é causa</h3>
+                    <p class="text-soft text-base">Nove horas sem prontuário (<b>Mar Azul, F1</b>) ou senhas divididas
+                        (<b>Serra Clara, S6</b>) nascem na operação, mas persistem porque a alta direção nunca dirigiu
+                        nem monitorou.</p>
+                </div>
+                <div class="glass-card p-5 flex flex-col gap-3 ciclo-item" data-item>
+                    <div class="icon-hero"><i data-lucide="puzzle" class="w-6 h-6 primary-color"></i></div>
+                    <h3 class="text-2xl font-bold">Menos siglas, mais nexo</h3>
+                    <p class="text-soft text-base">Cada prática adotada precisa responder a um domínio decisório de
+                        <b>Weill e Ross</b> e apoiar-se em mecanismos estruturais, processuais e relacionais.
+                    </p>
+                </div>
+                <div class="glass-card p-5 flex flex-col gap-3 ciclo-item" data-item>
+                    <div class="icon-hero"><i data-lucide="scale" class="w-6 h-6 primary-color"></i></div>
+                    <h3 class="text-2xl font-bold">Proporcional ao porte</h3>
+                    <p class="text-soft text-base">Uma TI de <b>38 pessoas</b> rumo à bolsa comporta meta de capacidade
+                        diferente de um DTI municipal com <b>12 servidores</b> sob regime de licitação.</p>
+                </div>
+            </div>
+            <div class="glass-card p-4 mt-4">
+                <p class="text-center font-bold text-base mb-2">Fio condutor do Projeto Integrado: da dor organizacional
+                    à medição</p>
+                <svg id="fio-svg" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMid meet"
+                    style="display:block;width:100%;height:auto;max-height:200px;" role="img"
+                    aria-label="Fio condutor: Diagnóstico, Modelo, Implantação TO-BE, Ondas e BSC">
+                    <defs>
+                        <marker id="fioArr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8"
+                            orient="auto">
+                            <path d="M0,1 L9,5 L0,9 Z" style="fill:var(--mira-text-softer);" />
+                        </marker>
+                    </defs>
+                    <!-- setas -->
+                    <line x1="256" y1="100" x2="312" y2="100" stroke-width="3" marker-end="url(#fioArr)"
+                        style="stroke:var(--mira-text-softer);" />
+                    <line x1="556" y1="100" x2="612" y2="100" stroke-width="3" marker-end="url(#fioArr)"
+                        style="stroke:var(--mira-text-softer);" />
+                    <line x1="856" y1="100" x2="912" y2="100" stroke-width="3" marker-end="url(#fioArr)"
+                        style="stroke:var(--mira-text-softer);" />
+
+                    <!-- 1. Diagnóstico -->
+                    <g>
+                        <rect x="20" y="30" width="236" height="140" rx="18" stroke-width="3"
+                            style="fill:var(--mira-card-bg);stroke:var(--mira-primary);" />
+                        <rect x="20" y="30" width="236" height="140" rx="18" style="fill:var(--mira-primary);"
+                            opacity="0.08">
+                            <animate attributeName="opacity" values="0.08;0.28;0.08;0.08" keyTimes="0;0.1;0.25;1"
+                                dur="6s" begin="0s" repeatCount="indefinite" />
+                        </rect>
+                        <circle cx="52" cy="54" r="14" style="fill:var(--mira-primary);" />
+                        <text x="52" y="60" text-anchor="middle" font-size="16" font-weight="900"
+                            style="fill:var(--mira-bg);">1</text>
+                        <text x="138" y="90" text-anchor="middle" font-size="22" font-weight="900"
+                            style="fill:var(--mira-text);">Diagnóstico</text>
+                        <text x="138" y="116" text-anchor="middle" font-size="16" font-weight="600"
+                            style="fill:var(--mira-text-soft);">Sintomas</text>
+                        <text x="138" y="136" text-anchor="middle" font-size="20" font-weight="800"
+                            style="fill:var(--mira-primary);">↓</text>
+                        <text x="138" y="158" text-anchor="middle" font-size="16" font-weight="700"
+                            style="fill:var(--mira-text);">Causa Raiz</text>
+                    </g>
+
+                    <!-- 2. Modelo -->
+                    <g>
+                        <rect x="320" y="30" width="236" height="140" rx="18" stroke-width="3"
+                            style="fill:var(--mira-card-bg);stroke:var(--mira-accent-3);" />
+                        <rect x="320" y="30" width="236" height="140" rx="18" style="fill:var(--mira-accent-3);"
+                            opacity="0.08">
+                            <animate attributeName="opacity" values="0.08;0.28;0.08;0.08" keyTimes="0;0.1;0.25;1"
+                                dur="6s" begin="1.5s" repeatCount="indefinite" />
+                        </rect>
+                        <circle cx="352" cy="54" r="14" style="fill:var(--mira-accent-3);" />
+                        <text x="352" y="60" text-anchor="middle" font-size="16" font-weight="900"
+                            style="fill:var(--mira-bg);">2</text>
+                        <text x="438" y="90" text-anchor="middle" font-size="22" font-weight="900"
+                            style="fill:var(--mira-text);">Modelo</text>
+                        <text x="438" y="116" text-anchor="middle" font-size="16" font-weight="600"
+                            style="fill:var(--mira-text-soft);">Comitê de TI</text>
+                        <text x="438" y="136" text-anchor="middle" font-size="16" font-weight="800"
+                            style="fill:var(--mira-accent-3);">+</text>
+                        <text x="438" y="158" text-anchor="middle" font-size="16" font-weight="700"
+                            style="fill:var(--mira-text);">Weill &amp; Ross</text>
+                    </g>
+
+                    <!-- 3. Implantação TO-BE -->
+                    <g>
+                        <rect x="620" y="30" width="236" height="140" rx="18" stroke-width="3"
+                            style="fill:var(--mira-card-bg);stroke:var(--mira-accent-4);" />
+                        <rect x="620" y="30" width="236" height="140" rx="18" style="fill:var(--mira-accent-4);"
+                            opacity="0.08">
+                            <animate attributeName="opacity" values="0.08;0.28;0.08;0.08" keyTimes="0;0.1;0.25;1"
+                                dur="6s" begin="3s" repeatCount="indefinite" />
+                        </rect>
+                        <circle cx="652" cy="54" r="14" style="fill:var(--mira-accent-4);" />
+                        <text x="652" y="60" text-anchor="middle" font-size="16" font-weight="900"
+                            style="fill:var(--mira-bg);">3</text>
+                        <text x="738" y="90" text-anchor="middle" font-size="21" font-weight="900"
+                            style="fill:var(--mira-text);">Implantação TO-BE</text>
+                        <text x="738" y="116" text-anchor="middle" font-size="16" font-weight="700"
+                            style="fill:var(--mira-text);">ITIL 4</text>
+                        <text x="738" y="136" text-anchor="middle" font-size="16" font-weight="800"
+                            style="fill:var(--mira-accent-4);">+</text>
+                        <text x="738" y="158" text-anchor="middle" font-size="16" font-weight="700"
+                            style="fill:var(--mira-text);">ISO 27001</text>
+                    </g>
+
+                    <!-- 4. Ondas + BSC -->
+                    <g>
+                        <rect x="920" y="30" width="236" height="140" rx="18" stroke-width="3"
+                            style="fill:var(--mira-card-bg);stroke:var(--mira-accent-2);" />
+                        <rect x="920" y="30" width="236" height="140" rx="18" style="fill:var(--mira-accent-2);"
+                            opacity="0.08">
+                            <animate attributeName="opacity" values="0.08;0.28;0.08;0.08" keyTimes="0;0.1;0.25;1"
+                                dur="6s" begin="4.5s" repeatCount="indefinite" />
+                        </rect>
+                        <circle cx="952" cy="54" r="14" style="fill:var(--mira-accent-2);" />
+                        <text x="952" y="60" text-anchor="middle" font-size="16" font-weight="900"
+                            style="fill:var(--mira-bg);">4</text>
+                        <text x="1038" y="90" text-anchor="middle" font-size="22" font-weight="900"
+                            style="fill:var(--mira-text);">Ondas + BSC</text>
+                        <text x="1038" y="116" text-anchor="middle" font-size="16" font-weight="600"
+                            style="fill:var(--mira-text-soft);">3 ondas em 24 meses</text>
+                        <text x="1038" y="136" text-anchor="middle" font-size="16" font-weight="800"
+                            style="fill:var(--mira-accent-2);">+</text>
+                        <text x="1038" y="158" text-anchor="middle" font-size="16" font-weight="700"
+                            style="fill:var(--mira-text);">BSC de TI</text>
+                    </g>
+
+                    <!-- pulso viajante em loop -->
+                    <circle r="9" cy="0" cx="0" style="fill:var(--mira-primary);">
+                        <animateMotion dur="6s" repeatCount="indefinite" path="M138,14 L1038,14" keyTimes="0;1"
+                            calcMode="linear" />
+                        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.05;0.95;1" dur="6s"
+                            repeatCount="indefinite" />
+                    </circle>
+                    <line x1="138" y1="14" x2="1038" y2="14" stroke-width="2" stroke-dasharray="6,6" opacity="0.35"
+                        style="stroke:var(--mira-primary);" />
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S4: ARQUITETURA EM 3 CAMADAS ============ -->
+    <section id="s4" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-6xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-2">
+                <span class="nivel-chip">Ato 1 · Arquitetura <span class="nivel-dots"><i
+                            class="on"></i><i></i><i></i><i></i></span></span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-1">Três camadas, <span
+                        class="primary-color italic">zero sobreposição</span></h2>
+                <p class="text-softer italic text-lg">A direção desce do conselho; as evidências de serviço e segurança
+                    sobem da operação</p>
+            </div>
+            <div class="glass-card p-4 relative">
+                <!-- @MIRA:SIZE 3/10 -->
+                <div class="anim-stage" id="camadas-stage">
+                    <svg id="camadas-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div class="stage-ctrl" data-stage="camadas">
+                    <button type="button" data-act="prev" title="Passo anterior">&lt;&lt;</button>
+                    <button type="button" data-act="toggle" title="Pausar ou continuar">Pausar</button>
+                    <button type="button" data-act="next" title="Próximo passo">&gt;&gt;</button>
+                    <span class="ctrl-count">1 / 8</span>
+                    <button type="button" data-act="replay" title="Reiniciar a animação"><i data-lucide="rotate-cw"
+                            class="w-4 h-4"></i>Replay</button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                    <div class="attribute-pill pill-sm text-left" id="camadas-pill-0">
+                        <p class="font-bold text-sm">1. ISO/IEC 38500</p>
+                        <p class="text-xs text-softer mt-0.5">Conselho avalia, dirige e monitora com 6 princípios</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="camadas-pill-1">
+                        <p class="font-bold text-sm">2. COBIT 2019</p>
+                        <p class="text-xs text-softer mt-0.5">EDM governa; APO, BAI, DSS e MEA organizam a gestão</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="camadas-pill-2">
+                        <p class="font-bold text-sm">3. ITIL 4 (+ 20000-1)</p>
+                        <p class="text-xs text-softer mt-0.5">Como operar serviços com utilidade e garantia</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="camadas-pill-3">
+                        <p class="font-bold text-sm">4. ISO 27001 (+ 27002)</p>
+                        <p class="text-xs text-softer mt-0.5">Como proteger ativos com SGSI baseado em riscos</p>
+                    </div>
+                </div>
+            </div>
+            <div class="cards-reveal">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i
+                                data-lucide="layers" class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Complementaridade</h3>
+                            <p class="text-soft text-xs mt-1">Adotar <b>ITIL 4</b> não dispensa o <b>COBIT 2019</b>: o
+                                COBIT define <i>o quê</i> governar e gerir de ponta a ponta; ITIL 4 e ISO 27001 detalham
+                                <i>como</i> executar.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i data-lucide="award"
+                                class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Par certificável</h3>
+                            <p class="text-soft text-xs mt-1">O ITIL 4 é guia flexível cujo par certificável é a
+                                <b>ISO/IEC 20000-1</b>. Na segurança, a <b>ISO/IEC 27001</b> certifica o SGSI e a
+                                <b>27002</b> orienta os controles.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i
+                                data-lucide="triangle-alert" class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Ponto de atenção</h3>
+                            <p class="text-soft text-xs mt-1">No COBIT 2019, <b>EDM</b> é o único domínio de governança.
+                                <b>MEA</b> monitora processos e conformidade, mas pertence à gestão.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <p class="reveal-hint"><kbd>T</kbd> exibir notas de apoio</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S5: DUPLO MOTOR (SVS x SGSI) ============ -->
+    <section id="s5" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-6xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-2">
+                <span class="nivel-chip">Ato 2 · Duplo Motor <span class="nivel-dots"><i class="on"></i><i
+                            class="on"></i><i></i><i></i></span></span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-1">Dois motores no <span
+                        class="primary-color italic">mesmo serviço</span></h2>
+                <p class="text-softer italic text-lg">Serviço rápido mas inseguro vaza dados; sistema trancado mas fora
+                    do ar paralisa o negócio</p>
+            </div>
+            <div class="glass-card p-4 relative">
+                <!-- @MIRA:SIZE 3/10 -->
+                <div class="anim-stage" id="motores-stage">
+                    <svg id="motores-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div class="stage-ctrl" data-stage="motores">
+                    <button type="button" data-act="prev" title="Passo anterior">&lt;&lt;</button>
+                    <button type="button" data-act="toggle" title="Pausar ou continuar">Pausar</button>
+                    <button type="button" data-act="next" title="Próximo passo">&gt;&gt;</button>
+                    <span class="ctrl-count">1 / 8</span>
+                    <button type="button" data-act="replay" title="Reiniciar a animação"><i data-lucide="rotate-cw"
+                            class="w-4 h-4"></i>Replay</button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                    <div class="attribute-pill pill-sm text-left" id="motores-pill-0">
+                        <p class="font-bold text-sm">1. SVS do ITIL 4</p>
+                        <p class="text-xs text-softer mt-0.5">5 componentes, 4 dimensões, 7 princípios e 34 práticas</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="motores-pill-1">
+                        <p class="font-bold text-sm">2. Utilidade + Garantia</p>
+                        <p class="text-xs text-softer mt-0.5">Serve ao propósito e opera disponível, capaz e seguro</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="motores-pill-2">
+                        <p class="font-bold text-sm">3. SGSI ISO 27001</p>
+                        <p class="text-xs text-softer mt-0.5">Preserva Confidencialidade, Integridade e Disponibilidade
+                        </p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="motores-pill-3">
+                        <p class="font-bold text-sm">4. Quatro temas 27002</p>
+                        <p class="text-xs text-softer mt-0.5">93 controles: Organizacional, Pessoas, Físico e
+                            Tecnológico</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S6: FUNIL DE RISCOS E SOA (ISO 27001 / 27005) ============ -->
+    <section id="s6" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-6xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-2">
+                <span class="nivel-chip">Ato 2 · Riscos e SoA <span class="nivel-dots"><i class="on"></i><i
+                            class="on"></i><i></i><i></i></span></span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-1">Sem risco avaliado, <span
+                        class="primary-color italic">não existe SGSI</span></h2>
+                <p class="text-softer italic text-lg">Adotar todos os controles da ISO 27002 às cegas não cumpre a
+                    ISO/IEC 27001:2022</p>
+            </div>
+            <div class="glass-card p-4 relative">
+                <!-- @MIRA:SIZE 3/10 -->
+                <div class="anim-stage" id="soa-stage">
+                    <svg id="soa-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div class="stage-ctrl" data-stage="soa">
+                    <button type="button" data-act="prev" title="Passo anterior">&lt;&lt;</button>
+                    <button type="button" data-act="toggle" title="Pausar ou continuar">Pausar</button>
+                    <button type="button" data-act="next" title="Próximo passo">&gt;&gt;</button>
+                    <span class="ctrl-count">1 / 8</span>
+                    <button type="button" data-act="replay" title="Reiniciar a animação"><i data-lucide="rotate-cw"
+                            class="w-4 h-4"></i>Replay</button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                    <div class="attribute-pill pill-sm text-left" id="soa-pill-0">
+                        <p class="font-bold text-sm">1. Contexto e Escopo</p>
+                        <p class="text-xs text-softer mt-0.5">Requisitos legais/contratuais, interfaces e limites
+                            documentados</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="soa-pill-1">
+                        <p class="font-bold text-sm">2. Avaliação (27005)</p>
+                        <p class="text-xs text-softer mt-0.5">Identificar, analisar probabilidade × impacto e priorizar
+                        </p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="soa-pill-2">
+                        <p class="font-bold text-sm">3. Quatro tratamentos</p>
+                        <p class="text-xs text-softer mt-0.5">Evitar, modificar (controles), compartilhar ou reter</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="soa-pill-3">
+                        <p class="font-bold text-sm">4. SoA e Risco Residual</p>
+                        <p class="text-xs text-softer mt-0.5">Justifica inclusões/exclusões do Anexo A com aceite do
+                            dono</p>
+                    </div>
+                </div>
+            </div>
+            <div class="cards-reveal">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i
+                                data-lucide="file-check-2" class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Declaração de Aplicabilidade</h3>
+                            <p class="text-soft text-xs mt-1">A <b>SoA</b> registra os controles necessários, a
+                                justificativa de inclusão, se já estão implementados e por que outros controles do Anexo
+                                A foram excluídos.</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i
+                                data-lucide="user-check" class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Proprietário do risco</h3>
+                            <p class="text-soft text-xs mt-1">O <b>risk owner</b> tem autoridade para gerenciar o risco,
+                                aprovar o plano de tratamento e aceitar formalmente o <b>risco residual</b>.</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i
+                                data-lucide="refresh-cw" class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Risco vivo</h3>
+                            <p class="text-soft text-xs mt-1">Riscos mudam com novas tecnologias, leis ou incidentes.
+                                Mesmo riscos baixos ou retidos precisam de revisão periódica e a cada mudança relevante.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <p class="reveal-hint"><kbd>T</kbd> exibir notas de apoio</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S7: CTA INTERMEDIÁRIO (CHECKPOINT DOS GRUPOS) ============ -->
+    <section id="s7" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-4">
+                <span class="nivel-chip">Checkpoint da Equipe</span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-1">Trave agora o <span
+                        class="primary-color italic">escopo do grupo</span></h2>
+                <p class="text-softer italic text-lg">Não tente implantar o SGSI na empresa inteira no dia 1: recorte o
+                    ativo vital primeiro</p>
+            </div>
+            <div class="glass-card p-8 md:p-10 cta-beacon">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8" data-ciclo>
+                    <div class="glass-card p-5 ciclo-item" data-item>
+                        <span class="code-chip">Passo 1</span>
+                        <h3 class="text-xl font-bold mt-3 mb-1">Recorte 1 serviço vital</h3>
+                        <p class="text-soft text-sm">Ex.: Prontuário PEP no <b>Mar Azul</b> ou Portal de Matrícula e
+                            Agendamento UBS em <b>Serra Clara</b>.</p>
+                    </div>
+                    <div class="glass-card p-5 ciclo-item" data-item>
+                        <span class="code-chip">Passo 2</span>
+                        <h3 class="text-xl font-bold mt-3 mb-1">Liste 3 riscos + donos</h3>
+                        <p class="text-soft text-sm">Associe cada sintoma à perda de C, I ou D, nomeie o <i>risk
+                                owner</i> e escolha a opção de tratamento.</p>
+                    </div>
+                    <div class="glass-card p-5 ciclo-item" data-item>
+                        <span class="code-chip">Passo 3</span>
+                        <h3 class="text-xl font-bold mt-3 mb-1">Acople as 4 pontes</h3>
+                        <p class="text-soft text-sm">Conecte cada risco a um fluxo TO-BE unindo prática do <b>ITIL 4</b>
+                            e controle da <b>ISO/IEC 27001</b>.</p>
+                    </div>
+                </div>
+                <div class="flex flex-col md:flex-row items-center justify-between gap-4 border-t pt-5"
+                    style="border-color: var(--mira-pill-border);">
+                    <p class="text-soft text-base"><i data-lucide="sparkles"
+                            class="inline w-5 h-5 primary-color mr-1"></i><b>Princípio ITIL 4 + ISO 27001:</b> escopo
+                        enxuto, documentado e com fronteiras claras.</p>
+                    <a href="#s8"
+                        class="primary-bg px-6 py-3 rounded-full font-bold text-base inline-flex items-center gap-2 transition-transform hover:scale-105"
+                        style="color: var(--mira-bg);">
+                        Explorar as 4 pontes TO-BE <i data-lucide="arrow-down-right" class="w-5 h-5"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S8: PONTE 1 (INCIDENTES, SEGURANÇA E PROBLEMAS) ============ -->
+    <section id="s8" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-6xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-2">
+                <span class="nivel-chip">Ato 3 · Ponte 1 <span class="nivel-dots"><i class="on"></i><i class="on"></i><i
+                            class="on"></i><i></i></span></span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-1">Incidente restaura, <span
+                        class="primary-color italic">problema elimina causa</span></h2>
+                <p class="text-softer italic text-lg">Central única separando requisição, evento, queda operacional
+                    (DSS02) e incidente de segurança (5.24 a 5.28)</p>
+            </div>
+            <div class="glass-card p-4 relative">
+                <!-- @MIRA:SIZE 3/10 -->
+                <div class="anim-stage" id="ponte1-stage">
+                    <svg id="ponte1-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div class="stage-ctrl" data-stage="ponte1">
+                    <button type="button" data-act="prev" title="Passo anterior">&lt;&lt;</button>
+                    <button type="button" data-act="toggle" title="Pausar ou continuar">Pausar</button>
+                    <button type="button" data-act="next" title="Próximo passo">&gt;&gt;</button>
+                    <span class="ctrl-count">1 / 8</span>
+                    <button type="button" data-act="replay" title="Reiniciar a animação"><i data-lucide="rotate-cw"
+                            class="w-4 h-4"></i>Replay</button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                    <div class="attribute-pill pill-sm text-left" id="ponte1-pill-0">
+                        <p class="font-bold text-sm">1. Requisição (T2)</p>
+                        <p class="text-xs text-softer mt-0.5">Acesso de estagiário vai ao catálogo padrão, não vira
+                            incidente</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="ponte1-pill-1">
+                        <p class="font-bold text-sm">2. Evento (T8)</p>
+                        <p class="text-xs text-softer mt-0.5">Disco em 92% dispara mudança padrão preventiva antes de
+                            cair</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="ponte1-pill-2">
+                        <p class="font-bold text-sm">3. Incidente P1 (T1/T7)</p>
+                        <p class="text-xs text-softer mt-0.5">Impacto × Urgência altos: restaurar em até 4 h e avisar
+                            usuários</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="ponte1-pill-3">
+                        <p class="font-bold text-sm">4. Segurança + Problema (T4)</p>
+                        <p class="text-xs text-softer mt-0.5">Conta órfã bloqueada na hora (5.26) + 5 porquês (DSS03 /
+                            5.27)</p>
+                    </div>
+                </div>
+            </div>
+            <div class="cards-reveal">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i data-lucide="gauge"
+                                class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Impacto × Urgência</h3>
+                            <p class="text-soft text-xs mt-1">Prioridade nasce da matriz: <b>P1</b> (resposta 15 min /
+                                solução 4 h), <b>P2</b> (8 h), <b>P3</b> (24 h) e <b>P4</b> (5 dias). Segurança do
+                                paciente ou semana de matrícula elevam o nível.</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i
+                                data-lucide="shield" class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Evidência e aprendizado</h3>
+                            <p class="text-soft text-xs mt-1">Na ISO 27001 (<b>5.24 a 5.28</b>), incidente de segurança
+                                exige contenção, coleta íntegra de evidências e uso das lições para fortalecer
+                                controles.</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i
+                                data-lucide="git-pull-request" class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Erro conhecido</h3>
+                            <p class="text-soft text-xs mt-1">Enquanto a mudança definitiva não entra, o problema
+                                diagnosticado vira <b>erro conhecido</b> com <i>workaround</i> na base de conhecimento
+                                para acelerar o N1.</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="reveal-hint"><kbd>T</kbd> exibir notas de apoio</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S9: PONTE 2 (REQUISIÇÕES + IAM E CICLO DE IDENTIDADES) ============ -->
+    <section id="s9" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-6xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-2">
+                <span class="nivel-chip">Ato 3 · Ponte 2 <span class="nivel-dots"><i class="on"></i><i class="on"></i><i
+                            class="on"></i><i></i></span></span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-1">Acesso nasce e <span
+                        class="primary-color italic">morre controlado</span></h2>
+                <p class="text-softer italic text-lg">Catálogo de requisições (ITIL 4) + IAM da ISO 27002 (5.15 a 5.18)
+                    eliminando contas órfãs e senhas divididas</p>
+            </div>
+            <div class="glass-card p-4 relative">
+                <!-- @MIRA:SIZE 3/10 -->
+                <div class="anim-stage" id="ponte2-stage">
+                    <svg id="ponte2-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div class="stage-ctrl" data-stage="ponte2">
+                    <button type="button" data-act="prev" title="Passo anterior">&lt;&lt;</button>
+                    <button type="button" data-act="toggle" title="Pausar ou continuar">Pausar</button>
+                    <button type="button" data-act="next" title="Próximo passo">&gt;&gt;</button>
+                    <span class="ctrl-count">1 / 8</span>
+                    <button type="button" data-act="replay" title="Reiniciar a animação"><i data-lucide="rotate-cw"
+                            class="w-4 h-4"></i>Replay</button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                    <div class="attribute-pill pill-sm text-left" id="ponte2-pill-0">
+                        <p class="font-bold text-sm">1. Provisionar (Segregado)</p>
+                        <p class="text-xs text-softer mt-0.5">Identidade única; quem solicita ≠ quem aprova ≠ quem cria
+                        </p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="ponte2-pill-1">
+                        <p class="font-bold text-sm">2. Autenticar (MFA)</p>
+                        <p class="text-xs text-softer mt-0.5">Quem é você? 2+ fatores de categorias distintas
+                            (saber/possuir/ser)</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="ponte2-pill-2">
+                        <p class="font-bold text-sm">3. Autorizar (RBAC)</p>
+                        <p class="text-xs text-softer mt-0.5">O que pode fazer? Menor privilégio e need-to-know por
+                            função</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="ponte2-pill-3">
+                        <p class="font-bold text-sm">4. Desprovisionar (RH)</p>
+                        <p class="text-xs text-softer mt-0.5">Saída no RH dispara requisição padrão que revoga tudo na
+                            hora</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S10: PONTE 3 (HABILITAÇÃO DE MUDANÇAS SEGURA) ============ -->
+    <section id="s10" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-6xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-2">
+                <span class="nivel-chip">Ato 3 · Ponte 3 <span class="nivel-dots"><i class="on"></i><i class="on"></i><i
+                            class="on"></i><i></i></span></span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-1">Mudar rápido sem <span
+                        class="primary-color italic">derrubar produção</span></h2>
+                <p class="text-softer italic text-lg">Habilitação de mudanças (ITIL 4), COBIT BAI06 e controle 8.32 da
+                    ISO 27001</p>
+            </div>
+            <div class="glass-card p-4 relative">
+                <!-- @MIRA:SIZE 3/10 -->
+                <div class="anim-stage" id="ponte3-stage">
+                    <svg id="ponte3-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div class="stage-ctrl" data-stage="ponte3">
+                    <button type="button" data-act="prev" title="Passo anterior">&lt;&lt;</button>
+                    <button type="button" data-act="toggle" title="Pausar ou continuar">Pausar</button>
+                    <button type="button" data-act="next" title="Próximo passo">&gt;&gt;</button>
+                    <span class="ctrl-count">1 / 8</span>
+                    <button type="button" data-act="replay" title="Reiniciar a animação"><i data-lucide="rotate-cw"
+                            class="w-4 h-4"></i>Replay</button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                    <div class="attribute-pill pill-sm text-left" id="ponte3-pill-0">
+                        <p class="font-bold text-sm">1. Mudança Padrão</p>
+                        <p class="text-xs text-softer mt-0.5">Baixo risco e roteiro testado: pré-autorizada sem fila de
+                            comitê</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="ponte3-pill-1">
+                        <p class="font-bold text-sm">2. Mudança Normal</p>
+                        <p class="text-xs text-softer mt-0.5">Autoridade proporcional ao risco (ex.: PEP v8.2 sobe ao
+                            Comitê + CISO)</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="ponte3-pill-2">
+                        <p class="font-bold text-sm">3. Mudança Emergencial</p>
+                        <p class="text-xs text-softer mt-0.5">Ataque ativo ou P1 grave: rito acelerado com registro e
+                            revisão depois</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="ponte3-pill-3">
+                        <p class="font-bold text-sm">4. Rollback + PIR</p>
+                        <p class="text-xs text-softer mt-0.5">Janela fora de pico, ponto de retorno claro e revisão em
+                            48 h</p>
+                    </div>
+                </div>
+            </div>
+            <div class="cards-reveal">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i
+                                data-lucide="shield-question" class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Patch crítico é emergência?</h3>
+                            <p class="text-soft text-xs mt-1">Na Oficina do PEP v8.2, correção de segurança sem
+                                exploração ativa é <b>mudança normal de alta prioridade</b>: exige atualizar
+                                homologação, testar backup e rodar domingo de madrugada.</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i
+                                data-lucide="calendar-off" class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Congelamento</h3>
+                            <p class="text-soft text-xs mt-1">Na semana de matrícula escolar ou fechamento contábil,
+                                vigora <b>período de congelamento</b>: apenas mudanças emergenciais entram.</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i
+                                data-lucide="file-warning" class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Exigência do SGSI</h3>
+                            <p class="text-soft text-xs mt-1">Na operação da ISO 27001, mudanças planejadas são
+                                controladas, mudanças significativas reavaliam riscos e alterações não intencionais têm
+                                efeitos mitigados.</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="reveal-hint"><kbd>T</kbd> exibir notas de apoio</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S11: PONTE 4 (SLA, BIA RTO/RPO E FORNECEDORES/NUVEM) ============ -->
+    <section id="s11" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-6xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-2">
+                <span class="nivel-chip">Ato 3 · Ponte 4 <span class="nivel-dots"><i class="on"></i><i class="on"></i><i
+                            class="on"></i><i></i></span></span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-1">SLA, backup testado <span
+                        class="primary-color italic">e contratos</span></h2>
+                <p class="text-softer italic text-lg">Prometer 99,9% exige BIA com RTO e RPO testados e fornecedor com
+                    plantão compatível</p>
+            </div>
+            <div class="glass-card p-4 relative">
+                <!-- @MIRA:SIZE 3/10 -->
+                <div class="anim-stage" id="ponte4-stage">
+                    <svg id="ponte4-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div class="stage-ctrl" data-stage="ponte4">
+                    <button type="button" data-act="prev" title="Passo anterior">&lt;&lt;</button>
+                    <button type="button" data-act="toggle" title="Pausar ou continuar">Pausar</button>
+                    <button type="button" data-act="next" title="Próximo passo">&gt;&gt;</button>
+                    <span class="ctrl-count">1 / 8</span>
+                    <button type="button" data-act="replay" title="Reiniciar a animação"><i data-lucide="rotate-cw"
+                            class="w-4 h-4"></i>Replay</button>
+                </div>
+                <!-- Barras de disponibilidade comparadas (720 h/mês) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+                    <div class="attribute-pill pill-sm text-left" id="ponte4-pill-0">
+                        <div class="flex justify-between text-xs font-bold mb-1"><span>Meta PEP: SLA 99,9%</span><span
+                                class="primary-color">máx. 43 min/mês</span></div>
+                        <div class="w-full h-2.5 rounded-full overflow-hidden"
+                            style="background:var(--mira-pill-border);">
+                            <div class="h-full rounded-full bar-pulse"
+                                style="width:99.5%;background:var(--mira-primary);"></div>
+                        </div>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="ponte4-pill-1">
+                        <div class="flex justify-between text-xs font-bold mb-1"><span>Portal Municipal: SLA
+                                99,5%</span><span style="color:var(--mira-accent-3);">máx. 3,6 h/mês</span></div>
+                        <div class="w-full h-2.5 rounded-full overflow-hidden"
+                            style="background:var(--mira-pill-border);">
+                            <div class="h-full rounded-full bar-pulse"
+                                style="width:92%;background:var(--mira-accent-3);"></div>
+                        </div>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="ponte4-pill-2">
+                        <div class="flex justify-between text-xs font-bold mb-1"><span>Queda Mar Azul (F1):
+                                98,75%</span><span class="accent-color">9 h fora do ar!</span></div>
+                        <div class="w-full h-2.5 rounded-full overflow-hidden"
+                            style="background:var(--mira-pill-border);">
+                            <div class="h-full rounded-full bar-pulse"
+                                style="width:68%;background:var(--mira-accent-2);"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="attribute-pill pill-sm text-center mt-2" id="ponte4-pill-3">
+                    <p class="text-xs"><b>Contrato de Nuvem e Terceiros (APO09/APO10 + ISO 27001 5.19 a 5.23):</b> SLA
+                        coerente com 24×7, jurisdição dos dados (LGPD), direito de auditoria e <b>plano de saída</b>
+                        contra <i>lock-in</i>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S12: TABELA DE AMARRAÇÃO NORMATIVA + MINI-PLAYBOOK ============ -->
+    <section id="s12" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-6xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-3">
+                <span class="nivel-chip">Ato 4 · Entregável <span class="nivel-dots"><i class="on"></i><i
+                            class="on"></i><i class="on"></i><i class="on"></i></span></span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-1">Amarração normativa em <span
+                        class="primary-color italic">uma página</span></h2>
+                <p class="text-softer italic text-lg">Use esta matriz no capítulo de frameworks e documente os processos
+                    com o mini-playbook</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                <div class="glass-card p-4 lg:col-span-7 overflow-x-auto">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-lg"><i data-lucide="table-2"
+                                class="inline w-5 h-5 primary-color mr-1"></i>Matriz ITIL 4 × COBIT 2019 × ISO/IEC
+                            27001:2022</h3>
+                        <span class="code-chip">Tabela-Ponte</span>
+                    </div>
+                    <table class="w-full text-left text-sm border-collapse" data-ciclo>
+                        <thead>
+                            <tr style="border-bottom: 2px solid var(--mira-card-border);">
+                                <th class="py-2 pr-2 font-bold">Frente do Projeto</th>
+                                <th class="py-2 px-2 font-bold">Prática ITIL 4</th>
+                                <th class="py-2 px-2 font-bold">COBIT</th>
+                                <th class="py-2 pl-2 font-bold">ISO 27001 (Anexo A)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="ciclo-row" data-item style="border-bottom: 1px solid var(--mira-pill-border);">
+                                <td class="py-2 pr-2 font-semibold">Triagem e quedas</td>
+                                <td class="py-2 px-2 text-soft">Central + Incidentes</td>
+                                <td class="py-2 px-2"><span class="code-chip">DSS02</span></td>
+                                <td class="py-2 pl-2 text-soft"><b>5.24 a 5.28</b> (Inc. seg.)</td>
+                            </tr>
+                            <tr class="ciclo-row" data-item style="border-bottom: 1px solid var(--mira-pill-border);">
+                                <td class="py-2 pr-2 font-semibold">Causa raiz</td>
+                                <td class="py-2 px-2 text-soft">Gestão de Problemas</td>
+                                <td class="py-2 px-2"><span class="code-chip">DSS03</span></td>
+                                <td class="py-2 pl-2 text-soft"><b>5.27</b> (Aprender c/ inc.)</td>
+                            </tr>
+                            <tr class="ciclo-row" data-item style="border-bottom: 1px solid var(--mira-pill-border);">
+                                <td class="py-2 pr-2 font-semibold">Atualizações seguras</td>
+                                <td class="py-2 px-2 text-soft">Habilit. de Mudanças</td>
+                                <td class="py-2 px-2"><span class="code-chip">BAI06</span></td>
+                                <td class="py-2 pl-2 text-soft"><b>8.32</b> + Operação SGSI</td>
+                            </tr>
+                            <tr class="ciclo-row" data-item style="border-bottom: 1px solid var(--mira-pill-border);">
+                                <td class="py-2 pr-2 font-semibold">Contas e senhas</td>
+                                <td class="py-2 px-2 text-soft">Requisições (Catálogo)</td>
+                                <td class="py-2 px-2"><span class="code-chip">DSS05</span></td>
+                                <td class="py-2 pl-2 text-soft"><b>5.15 a 5.18</b> (IAM/RBAC)</td>
+                            </tr>
+                            <tr class="ciclo-row" data-item style="border-bottom: 1px solid var(--mira-pill-border);">
+                                <td class="py-2 pr-2 font-semibold">SLAs, nuvem e backup</td>
+                                <td class="py-2 px-2 text-soft">Nível Serv. + Fornec.</td>
+                                <td class="py-2 px-2"><span class="code-chip">APO09/10</span></td>
+                                <td class="py-2 pl-2 text-soft"><b>5.19 a 5.23</b> + BIA/PCN</td>
+                            </tr>
+                            <tr class="ciclo-row" data-item>
+                                <td class="py-2 pr-2 font-semibold">Ativos e evolução</td>
+                                <td class="py-2 px-2 text-soft">Config. + Melhoria</td>
+                                <td class="py-2 px-2"><span class="code-chip">BAI10/MEA01</span></td>
+                                <td class="py-2 pl-2 text-soft"><b>5.9</b> (Inventário) + Cl. 9/10</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="glass-card p-4 lg:col-span-5 flex flex-col justify-between" data-ciclo>
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-bold text-lg"><i data-lucide="clipboard-check"
+                                    class="inline w-5 h-5 primary-color mr-1"></i>Estrutura do Mini-Playbook</h3>
+                            <span class="code-chip">1 página</span>
+                        </div>
+                        <div class="space-y-2 text-sm">
+                            <div class="attribute-pill pill-sm flex justify-between items-center ciclo-item" data-item>
+                                <span><b>1. Fluxo TO-BE completo</b> (escalonamento e retorno)</span><span
+                                    class="code-chip ml-2">BPMN</span>
+                            </div>
+                            <div class="attribute-pill pill-sm flex justify-between items-center ciclo-item" data-item>
+                                <span><b>2. Papéis e autoridade</b> (quem aprova e executa)</span><span
+                                    class="code-chip ml-2">Papéis</span>
+                            </div>
+                            <div class="attribute-pill pill-sm flex justify-between items-center ciclo-item" data-item>
+                                <span><b>3. Metas proporcionais</b> ao porte da organização</span><span
+                                    class="code-chip ml-2">SLA</span>
+                            </div>
+                            <div class="attribute-pill pill-sm flex justify-between items-center ciclo-item" data-item>
+                                <span><b>4. Três indicadores</b> com fórmula, meta e BSC</span><span
+                                    class="code-chip ml-2">BSC</span>
+                            </div>
+                            <div class="attribute-pill pill-sm flex justify-between items-center ciclo-item" data-item>
+                                <span><b>5. Ligação normativa</b> (COBIT + ISO + caso)</span><span
+                                    class="code-chip ml-2">ISO</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-softer mt-2 text-center">Some ao Mini-Playbook uma <b>SoA enxuta</b> com os
+                        riscos prioritários do caso.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S13: ESCADA DE 3 ONDAS (ROADMAP 0 A 24 MESES) ============ -->
+    <section id="s13" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-6xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-2">
+                <span class="nivel-chip">Ato 4 · Roadmap <span class="nivel-dots"><i class="on"></i><i class="on"></i><i
+                            class="on"></i><i class="on"></i></span></span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-1">Três ondas proporcionais <span
+                        class="primary-color italic">em 24 meses</span></h2>
+                <p class="text-softer italic text-lg">Comece onde você está, estanque sangramentos nos primeiros 6 meses
+                    e evolua por ciclos</p>
+            </div>
+            <div class="glass-card p-4 relative">
+                <!-- @MIRA:SIZE 3/10 -->
+                <div class="anim-stage" id="ondas-stage">
+                    <svg id="ondas-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div class="stage-ctrl" data-stage="ondas">
+                    <button type="button" data-act="prev" title="Passo anterior">&lt;&lt;</button>
+                    <button type="button" data-act="toggle" title="Pausar ou continuar">Pausar</button>
+                    <button type="button" data-act="next" title="Próximo passo">&gt;&gt;</button>
+                    <span class="ctrl-count">1 / 7</span>
+                    <button type="button" data-act="replay" title="Reiniciar a animação"><i data-lucide="rotate-cw"
+                            class="w-4 h-4"></i>Replay</button>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2">
+                    <div class="attribute-pill pill-sm text-left" id="ondas-pill-0">
+                        <p class="font-bold text-sm">Onda 1 (0 a 6m): Fundação</p>
+                        <p class="text-xs text-softer mt-0.5">Comitê de TI, Política SGSI, contas individuais, registro
+                            P1..P4 e RFC crítica</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="ondas-pill-1">
+                        <p class="font-bold text-sm">Onda 2 (6 a 12m): Estruturação</p>
+                        <p class="text-xs text-softer mt-0.5">PMO de controle, catálogo SaaS/acessos, SoA, BIA + backup
+                            testado e 1º BSC</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="ondas-pill-2">
+                        <p class="font-bold text-sm">Onda 3 (12 a 24m): Otimização</p>
+                        <p class="text-xs text-softer mt-0.5">Capacidade COBIT nível 2 ou 3, auditoria interna SGSI e
+                            piloto gradual Zero Trust</p>
+                    </div>
+                </div>
+            </div>
+            <div class="cards-reveal">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i
+                                data-lucide="sliders" class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Por que nível 3 e não 5?</h3>
+                            <p class="text-soft text-xs mt-1">Nível 3 significa processo <b>definido e padronizado</b>.
+                                Planejar nível 5 em 24 meses sem histórico quantitativo é inviável para equipes em
+                                estruturação.</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i
+                                data-lucide="landmark" class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Privado vs Setor Público</h3>
+                            <p class="text-soft text-xs mt-1">No <b>Mar Azul</b> (38 na TI), mira-se nível 3 para IPO e
+                                acreditação. Em <b>Serra Clara</b> (12 no DTI), aprova-se o PDTI antes e mira-se nível 2
+                                a 3 sem migrar nuvem de uma vez.</p>
+                        </div>
+                    </div>
+                    <div class="glass-card p-3 flex gap-3 items-start">
+                        <div class="icon-hero" style="width:42px;height:42px;border-radius:12px;"><i data-lucide="lock"
+                                class="w-5 h-5 primary-color"></i></div>
+                        <div>
+                            <h3 class="text-base font-bold">Zero Trust gradual</h3>
+                            <p class="text-soft text-xs mt-1">Pelo <b>NIST SP 800-207</b>, Zero Trust nunca substitui
+                                tudo de imediato: começa na Onda 3 com inventário e projeto-piloto em <b>um processo por
+                                    vez</b>.</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="reveal-hint"><kbd>T</kbd> exibir notas de apoio</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S14: BSC DE TI (4 QUADRANTS / SÍNTESE DE MEDIÇÃO) ============ -->
+    <section id="s14" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-6xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-2">
+                <span class="nivel-chip">Ato 4 · Medição BSC <span class="nivel-dots"><i class="on"></i><i
+                            class="on"></i><i class="on"></i><i class="on"></i></span></span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-1">Quatro lentes provam <span
+                        class="primary-color italic">o valor entregue</span></h2>
+                <p class="text-softer italic text-lg">Medir só chamados fechados gera reabertura: combine valor,
+                    usuário, operação segura e futuro</p>
+            </div>
+            <div class="glass-card p-4 relative">
+                <!-- @MIRA:SIZE 3/10 -->
+                <div class="anim-stage" id="bsc-stage">
+                    <svg id="bsc-svg" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet"></svg>
+                </div>
+                <div class="stage-ctrl" data-stage="bsc">
+                    <button type="button" data-act="prev" title="Passo anterior">&lt;&lt;</button>
+                    <button type="button" data-act="toggle" title="Pausar ou continuar">Pausar</button>
+                    <button type="button" data-act="next" title="Próximo passo">&gt;&gt;</button>
+                    <span class="ctrl-count">1 / 7</span>
+                    <button type="button" data-act="replay" title="Reiniciar a animação"><i data-lucide="rotate-cw"
+                            class="w-4 h-4"></i>Replay</button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2">
+                    <div class="attribute-pill pill-sm text-left" id="bsc-pill-0">
+                        <p class="font-bold text-sm">1. Contribuição</p>
+                        <p class="text-xs text-softer mt-0.5">Orçamento alinhado ≥ 60% e projetos no prazo ≥ 70%</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="bsc-pill-1">
+                        <p class="font-bold text-sm">2. Usuário</p>
+                        <p class="text-xs text-softer mt-0.5">SLA crítico ≥ 99,9%, CSAT ≥ 4,0 e 1º contato ≥ 45%</p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="bsc-pill-2">
+                        <p class="font-bold text-sm">3. Operacional + SGSI</p>
+                        <p class="text-xs text-softer mt-0.5">Mudanças c/ incidente ≤ 5% e contas órfãs/divididas = 0
+                        </p>
+                    </div>
+                    <div class="attribute-pill pill-sm text-left" id="bsc-pill-3">
+                        <p class="font-bold text-sm">4. Futuro</p>
+                        <p class="text-xs text-softer mt-0.5">Testes de restore trimestrais, 40 h/ano e integração 100%
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S15: QUIZ DE VERIFICAÇÃO CONCEITUAL ============ -->
+    <section id="s15" class="min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6">
+        <div class="w-full max-w-5xl" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center mb-3">
+                <span class="nivel-chip">Verificação Conceitual</span>
+                <h2 class="text-4xl md:text-5xl font-bold mt-2 mb-1">Armadilha clássica <span
+                        class="primary-color italic">na implantação</span></h2>
+                <p class="text-softer italic text-lg">Verifique como equilibrar gestão de riscos e agilidade operacional
+                    na prática</p>
+            </div>
+            <div class="glass-card p-6 md:p-7 quiz" data-certa="1">
+                <div class="flex items-start gap-4 mb-5">
+                    <div class="icon-hero quiz-q-icon"><i data-lucide="help-circle" class="w-7 h-7 primary-color"></i>
+                    </div>
+                    <p class="text-lg md:text-xl font-bold leading-snug">Para acelerar a implantação, uma equipe propõe:
+                        (1) pular a avaliação de riscos e adotar todos os 93 controles da ISO/IEC 27002:2022; e (2)
+                        enviar toda mudança técnica ao comitê semanal (CAB). Qual é a falha conceitual e prática dessas
+                        duas decisões?</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <button type="button" class="quiz-opt">
+                        <span class="quiz-let">A</span>
+                        <span class="quiz-txt">Porque a ISO/IEC 27002 só vale para multinacionais e o ITIL 4 aboliu
+                            completamente a aprovação de mudanças.</span>
+                    </button>
+                    <button type="button" class="quiz-opt">
+                        <span class="quiz-let">B</span>
+                        <span class="quiz-txt">Porque a ISO/IEC 27001 exige avaliar riscos antes de selecionar controles
+                            na SoA, e o ITIL 4 delega mudanças padrão pré-autorizadas conforme o risco.</span>
+                    </button>
+                    <button type="button" class="quiz-opt">
+                        <span class="quiz-let">C</span>
+                        <span class="quiz-txt">Porque bastaria certificar a ISO/IEC 27002 sem SGSI e transformar todas
+                            as atualizações em mudanças emergenciais sem registro.</span>
+                    </button>
+                    <button type="button" class="quiz-opt">
+                        <span class="quiz-let">D</span>
+                        <span class="quiz-txt">Porque o COBIT 2019 proíbe usar ITIL 4 e ISO/IEC 27001 na mesma
+                            organização por terem exatamente o mesmo escopo.</span>
+                    </button>
+                </div>
+                <div class="quiz-fb mt-4" hidden>
+                    <p class="quiz-res font-bold text-lg"></p>
+                    <p class="text-soft text-sm mt-1">Na <b>ISO/IEC 27001:2022</b>, adotar todos os controles da 27002
+                        nunca substitui o processo sistemático de avaliação/tratamento de riscos e a <b>SoA</b>. E na
+                        <b>Habilitação de Mudanças do ITIL 4</b>, levar tudo ao comitê trava a entrega e incentiva
+                        gambiarras emergenciais: mudanças padrão são pré-autorizadas e a autoridade escala pelo risco.
+                    </p>
+                    <button type="button" class="quiz-retry attribute-pill pill-sm mt-3" data-act="retry"><i
+                            data-lucide="rotate-cw" class="inline w-4 h-4 mr-1"></i>Tentar novamente</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============ S16: ENCERRAMENTO E ROTEIRO PRÁTICO ============ -->
+    <section id="s16" class="min-h-screen flex flex-col items-center justify-center px-6 relative overflow-hidden">
+        <div class="w-full max-w-5xl text-center" data-aos="fade-up">
+            <span class="nivel-chip mb-3">Síntese Prática · GOTI</span>
+            <h2 class="text-5xl md:text-6xl font-black mb-3">Roteiro prático <span class="primary-color italic">de
+                    implantação</span></h2>
+            <p class="text-xl text-soft mb-8">Três blocos essenciais para estruturar a implantação na organização
+                escolhida</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                <div class="glass-card p-5 text-left dk-q" style="--i:0;">
+                    <div class="icon-hero mb-3"><i data-lucide="compass" class="w-6 h-6 primary-color"></i></div>
+                    <h3 class="font-bold text-lg mb-1">1. Escopo e Governança</h3>
+                    <p class="text-soft text-sm">Sintomas ligados à causa raiz, Comitê de TI, matriz de <b>Weill e
+                            Ross</b> e escopo documentado do <b>SGSI</b> com proprietários de risco.</p>
+                </div>
+                <div class="glass-card p-5 text-left dk-q" style="--i:1;">
+                    <div class="icon-hero mb-3"><i data-lucide="file-spreadsheet" class="w-6 h-6 primary-color"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-1">2. SoA + Mini-Playbooks</h3>
+                    <p class="text-soft text-sm"><b>Declaração de Aplicabilidade</b> para os riscos críticos + fluxos
+                        <b>TO-BE</b> de incidentes, acessos (IAM) e mudanças com <i>rollback</i>.
+                    </p>
+                </div>
+                <div class="glass-card p-5 text-left dk-q" style="--i:2;">
+                    <div class="icon-hero mb-3"><i data-lucide="bar-chart-3" class="w-6 h-6 primary-color"></i></div>
+                    <h3 class="font-bold text-lg mb-1">3. Ondas 24m + BSC</h3>
+                    <p class="text-soft text-sm">Roadmap em 3 fases proporcional ao porte (meta COBIT nível 2 ou 3) e
+                        <b>BSC de TI</b> equilibrando as 4 perspectivas com fórmulas e metas.
+                    </p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 text-softer text-sm">
+                <img src="assets/copy_of_IFALvertical.png" alt="Instituto Federal de Alagoas"
+                    style="height: 50px; width: auto;" class="mr-2">
+                <i data-lucide="user" class="w-4 h-4 primary-color"></i> Prof. Augusto César
+                <span class="opacity-40">|</span>
+                <i data-lucide="school" class="w-4 h-4 primary-color"></i> IFAL Maceió · Governança de TI
+                <span class="opacity-40">|</span>
+                <i data-lucide="book-open" class="w-4 h-4 primary-color"></i> ISO/IEC 38500 · COBIT 2019 · ITIL 4 · ABNT
+                NBR ISO/IEC 27001:2022 e 27002:2022
+            </div>
+        </div>
+        <div class="ifal-band"></div>
+    </section>
+
+    <script>
+        AOS.init({ once: true, duration: 700, easing: 'ease-out-quad' });
+
+        // ============================================================
+        // Helpers de variáveis CSS do tema (zero cores hardcoded)
+        // ============================================================
+        function cssVar(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+        const PRIMARY = () => cssVar('--mira-primary');
+        const ACCENT2 = () => cssVar('--mira-accent-2');
+        const ACCENT3 = () => cssVar('--mira-accent-3');
+        const ACCENT4 = () => cssVar('--mira-accent-4');
+        const TEXT = () => cssVar('--mira-text');
+        const TEXTSOFT = () => cssVar('--mira-text-soft');
+        const TEXTSOFTER = () => cssVar('--mira-text-softer');
+        const CARDBG = () => cssVar('--mira-card-bg');
+        const PILLBG = () => cssVar('--mira-pill-bg');
+        const PILLBORDER = () => cssVar('--mira-pill-border');
+        const ICONBG = () => cssVar('--mira-icon-bg');
+        const ICONBORDER = () => cssVar('--mira-icon-border');
+        const BG = () => cssVar('--mira-bg');
+
+        function syncPills(prefix, count, activeIdx) {
+            for (let i = 0; i < count; i++) {
+                const el = document.getElementById(prefix + '-' + i);
+                if (el) el.classList.toggle('pill-on', i === activeIdx);
+            }
+        }
+
+        // ============================================================
+        // S1: CAPA (partículas suaves em loop perpétuo + assinatura IFAL)
+        // ============================================================
+        let __capaGen = 0;
+        function animCapa() {
+            const gen = ++__capaGen;
+            const svg = d3.select('#capa-svg');
+            svg.selectAll('*').remove();
+            const W = 1280, H = 720;
+            const nodes = d3.range(30).map(i => ({
+                x: Math.random() * W, y: Math.random() * H,
+                r: 6 + Math.random() * 22,
+                vx: (Math.random() - 0.5) * 0.42, vy: (Math.random() - 0.5) * 0.42,
+                op: 0.06 + Math.random() * 0.14,
+                kind: i % 9 === 0 ? 'red' : (i % 7 === 0 ? 'blue' : 'green')
+            }));
+            const circles = svg.selectAll('circle').data(nodes).join('circle')
+                .attr('r', d => d.r)
+                .attr('fill', d => d.kind === 'red' ? ACCENT2() : (d.kind === 'blue' ? ACCENT3() : PRIMARY()))
+                .attr('opacity', 0).attr('cx', d => d.x).attr('cy', d => d.y);
+            circles.transition().delay((d, i) => i * 35).duration(900).attr('opacity', d => d.op);
+            function tick() {
+                if (__capaGen !== gen) return;
+                nodes.forEach(n => {
+                    n.x += n.vx; n.y += n.vy;
+                    if (n.x < -30) n.x = W + 30; if (n.x > W + 30) n.x = -30;
+                    if (n.y < -30) n.y = H + 30; if (n.y > H + 30) n.y = -30;
+                });
+                circles.attr('cx', d => d.x).attr('cy', d => d.y);
+                requestAnimationFrame(tick);
+            }
+            tick();
+        }
+
+        let __marcaGen = 0;
+
+        // ============================================================
+        // Player Passo a Passo com Loop Interno Perpétuo (<<, Pausar, >>, Replay)
+        // ============================================================
+        const PLAYERS = {};
+        function stepPlayer(stage, sectionId, cfg) {
+            const root = document.querySelector('.stage-ctrl[data-stage="' + stage + '"]');
+            const count = root.querySelector('.ctrl-count');
+            const toggle = root.querySelector('[data-act="toggle"]');
+            const total = cfg.total, loopFrom = cfg.loopFrom;
+            let idx = 0, playing = true, timer = null;
+
+            function paint() {
+                count.textContent = (idx + 1) + ' / ' + total;
+                toggle.textContent = playing ? 'Pausar' : 'Continuar';
+                toggle.classList.toggle('paused', !playing);
+            }
+            function clear() { clearTimeout(timer); timer = null; }
+            function schedule() { clear(); if (playing) timer = setTimeout(tick, cfg.interval); }
+            function show(n, dur) {
+                const prev = idx;
+                idx = n;
+                cfg.render(n, dur, prev);
+                paint();
+            }
+            function tick() {
+                show(idx + 1 >= total ? loopFrom : idx + 1, 600);
+                schedule();
+            }
+            function step(delta) {
+                playing = false; clear();
+                show((idx + delta + total) % total, 480);
+            }
+            function replay() {
+                playing = true; clear();
+                if (cfg.onReset) cfg.onReset();
+                show(0, 550);
+                schedule();
+            }
+            function togglePlay() {
+                playing = !playing;
+                if (playing) schedule(); else clear();
+                paint();
+            }
+
+            root.querySelector('[data-act="prev"]').addEventListener('click', () => step(-1));
+            root.querySelector('[data-act="next"]').addEventListener('click', () => step(1));
+            root.querySelector('[data-act="replay"]').addEventListener('click', replay);
+            toggle.addEventListener('click', togglePlay);
+
+            show(0, 0);
+            const api = { replay, next: () => step(1), prev: () => step(-1) };
+            PLAYERS[sectionId] = api;
+            return api;
+        }
+
+        // ============================================================
+        // S2: ROTEIRO (4 estações entram em sequência; viajante visita em loop)
+        // ============================================================
+        (function () {
+            const svg = d3.select('#roteiro-svg');
+            svg.selectAll('*').remove();
+            const items = [
+                { x: 190, tag: 'ATO 1', label: 'Arquitetura', sub: 'Diagnóstico\ne 3 camadas', col: PRIMARY() },
+                { x: 490, tag: 'ATO 2', label: 'Duplo Motor', sub: 'SVS + SGSI\nriscos e SoA', col: ACCENT3() },
+                { x: 790, tag: 'ATO 3', label: '4 Pontes TO-BE', sub: 'Incidentes, IAM\nRFC e SLA/BIA', col: ACCENT4() },
+                { x: 1090, tag: 'ATO 4', label: 'Ondas e BSC', sub: 'Playbook, 24m\ne medição BSC', col: ACCENT2() }
+            ];
+            const cy = 340;
+            svg.append('line').attr('x1', 120).attr('y1', cy).attr('x2', 1160).attr('y2', cy)
+                .attr('stroke', PRIMARY()).attr('stroke-width', 5).attr('stroke-dasharray', '10,8').attr('opacity', 0.3);
+
+            const groups = items.map((it, i) => {
+                const g = svg.append('g').attr('transform', `translate(${it.x},${cy})`).attr('opacity', 0);
+                g.append('rect').attr('x', -115).attr('y', -185).attr('width', 230).attr('height', 110).attr('rx', 18)
+                    .attr('fill', CARDBG()).attr('stroke', it.col).attr('stroke-width', 2.5);
+                g.append('text').attr('y', -150).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-weight', '800')
+                    .attr('letter-spacing', 2).attr('fill', it.col).text(it.tag);
+                g.append('text').attr('y', -118).attr('text-anchor', 'middle').attr('font-size', 22).attr('font-weight', '800')
+                    .attr('fill', TEXT()).text(it.label);
+                g.append('line').attr('x1', 0).attr('y1', -75).attr('x2', 0).attr('y2', -44)
+                    .attr('stroke', it.col).attr('stroke-width', 2.5).attr('opacity', 0.5);
+                g.append('circle').attr('class', 'halo').attr('r', 44).attr('fill', it.col).attr('opacity', 0.14);
+                g.append('circle').attr('r', 36).attr('fill', CARDBG()).attr('stroke', it.col).attr('stroke-width', 3.5);
+                g.append('text').attr('y', 8).attr('text-anchor', 'middle').attr('font-size', 24).attr('font-weight', '900')
+                    .attr('fill', it.col).text(i + 1);
+                it.sub.split('\n').forEach((ln, li) => {
+                    g.append('text').attr('y', 78 + li * 24).attr('text-anchor', 'middle').attr('font-size', 17).attr('font-weight', '600')
+                        .attr('fill', TEXTSOFT()).text(ln);
+                });
+                return g;
+            });
+
+            const traveler = svg.append('circle').attr('r', 13).attr('cy', cy).attr('cx', items[0].x)
+                .attr('fill', ACCENT2()).attr('opacity', 0);
+
+            stepPlayer('roteiro', 's2', {
+                total: 8, loopFrom: 4, interval: 1350,
+                render(n, dur, prev) {
+                    const active = n - 4;
+                    groups.forEach((g, j) => {
+                        g.transition().duration(dur).attr('opacity', j <= n ? 1 : 0);
+                        g.select('.halo').transition().duration(dur)
+                            .attr('r', j === active ? 56 : 44)
+                            .attr('opacity', j === active ? 0.32 : 0.14);
+                    });
+                    syncPills('roteiro-pill', 4, active);
+                    if (active < 0) { traveler.transition().duration(dur).attr('opacity', 0); return; }
+                    const wrap = prev === 7 && n === 4;
+                    traveler.interrupt().attr('opacity', 1).attr('fill', items[active].col)
+                        .transition().duration(wrap ? 0 : dur).ease(d3.easeCubicInOut)
+                        .attr('cx', items[active].x);
+                }
+            });
+        })();
+
+        // ============================================================
+        // S4: TRÊS CAMADAS (Torre de Comando com Elevador Bidirecional em Loop)
+        // ============================================================
+        (function () {
+            const svg = d3.select('#camadas-svg');
+            svg.selectAll('*').remove();
+
+            // Trilhos laterais: Direção (esquerda, descendo) e Evidências/Monitoramento (direita, subindo)
+            const leftX = 145, rightX = 1135;
+            const railL = svg.append('g').attr('opacity', 0);
+            railL.append('line').attr('x1', leftX).attr('y1', 110).attr('x2', leftX).attr('y2', 610)
+                .attr('stroke', PRIMARY()).attr('stroke-width', 3).attr('stroke-dasharray', '8,6');
+            railL.append('text').attr('x', leftX).attr('y', 82).attr('text-anchor', 'middle').attr('font-size', 15).attr('font-weight', '800')
+                .attr('fill', PRIMARY()).text('DIREÇÃO');
+            railL.append('text').attr('x', leftX).attr('y', 642).attr('text-anchor', 'middle').attr('font-size', 14).attr('font-weight', '600')
+                .attr('fill', TEXTSOFTER()).text('Políticas e Metas ↓');
+
+            const railR = svg.append('g').attr('opacity', 0);
+            railR.append('line').attr('x1', rightX).attr('y1', 610).attr('x2', rightX).attr('y2', 110)
+                .attr('stroke', ACCENT3()).attr('stroke-width', 3).attr('stroke-dasharray', '8,6');
+            railR.append('text').attr('x', rightX).attr('y', 82).attr('text-anchor', 'middle').attr('font-size', 15).attr('font-weight', '800')
+                .attr('fill', ACCENT3()).text('PRESTAÇÃO');
+            railR.append('text').attr('x', rightX).attr('y', 642).attr('text-anchor', 'middle').attr('font-size', 14).attr('font-weight', '600')
+                .attr('fill', TEXTSOFTER()).text('↑ SLAs, SoA e BSC');
+
+            function drawBox(x, y, w, h, col, badge, title, sub) {
+                const g = svg.append('g').attr('opacity', 0);
+                g.append('rect').attr('class', 'bg-fill').attr('x', x).attr('y', y).attr('width', w).attr('height', h).attr('rx', 20)
+                    .attr('fill', CARDBG()).attr('stroke', col).attr('stroke-width', 3);
+                g.append('rect').attr('class', 'tint').attr('x', x).attr('y', y).attr('width', w).attr('height', h).attr('rx', 20)
+                    .attr('fill', col).attr('opacity', 0.08);
+                g.append('rect').attr('x', x + 22).attr('y', y + 18).attr('width', 210).attr('height', 30).attr('rx', 15)
+                    .attr('fill', col).attr('opacity', 0.16);
+                g.append('text').attr('x', x + 127).attr('y', y + 38).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-weight', '800')
+                    .attr('fill', col).text(badge);
+                g.append('text').attr('x', x + w / 2).attr('y', y + 82).attr('text-anchor', 'middle').attr('font-size', 26).attr('font-weight', '900')
+                    .attr('fill', TEXT()).text(title);
+                g.append('text').attr('x', x + w / 2).attr('y', y + 116).attr('text-anchor', 'middle').attr('font-size', 17).attr('font-weight', '600')
+                    .attr('fill', TEXTSOFT()).text(sub);
+                return g;
+            }
+
+            const cTop = drawBox(240, 65, 800, 145, PRIMARY(), 'CONSELHO · O QUE GARANTIR', 'ISO/IEC 38500 (Avaliar · Dirigir · Monitorar)', '6 princípios: Responsabilidade, Estratégia, Aquisição, Desempenho, Conformidade, Humano');
+            const cMid = drawBox(240, 265, 800, 150, ACCENT3(), 'SISTEMA · O QUÊ E QUEM', 'COBIT 2019 (40 Objetivos · 11 Fatores de Desenho)', 'Governança: EDM  |  Gestão: APO · BAI · DSS · MEA  |  Capacidade 0 a 5');
+            const cItil = drawBox(240, 470, 385, 175, ACCENT4(), 'COMO OPERAR VALOR', 'ITIL 4 (+ ISO 20000-1)', 'SVS · Incidentes · Mudanças · SLA');
+            const cIso = drawBox(655, 470, 385, 175, ACCENT2(), 'COMO PROTEGER ATIVOS', 'ISO/IEC 27001 (+ 27002)', 'SGSI · Riscos · SoA · 93 Controles');
+
+            const boxes = [cTop, cMid, cItil, cIso];
+
+            // Loop contínuo de partículas nos trilhos laterais
+            (function streamParticles() {
+                svg.append('circle').attr('cx', leftX).attr('cy', 115).attr('r', 8).attr('fill', PRIMARY()).attr('opacity', 0.9)
+                    .transition().duration(2200).ease(d3.easeLinear).attr('cy', 605).attr('opacity', 0.15).remove();
+                svg.append('circle').attr('cx', rightX).attr('cy', 605).attr('r', 8).attr('fill', ACCENT3()).attr('opacity', 0.9)
+                    .transition().duration(2200).ease(d3.easeLinear).attr('cy', 115).attr('opacity', 0.15).remove();
+                setTimeout(streamParticles, 1150);
+            })();
+
+            stepPlayer('camadas', 's4', {
+                total: 8, loopFrom: 4, interval: 1500,
+                render(n, dur) {
+                    const active = n - 4;
+                    boxes.forEach((b, j) => {
+                        b.transition().duration(dur).attr('opacity', j <= n ? 1 : 0);
+                        b.select('.tint').transition().duration(400).attr('opacity', j === active ? 0.24 : 0.08);
+                    });
+                    railL.transition().duration(dur).attr('opacity', n >= 2 ? 1 : 0);
+                    railR.transition().duration(dur).attr('opacity', n >= 3 ? 1 : 0);
+                    syncPills('camadas-pill', 4, active);
+                }
+            });
+        })();
+
+        // ============================================================
+        // S5: DOIS MOTORES NO MESMO SERVIÇO (Rotores SVS x SGSI girando em loop)
+        // ============================================================
+        (function () {
+            const svg = d3.select('#motores-svg');
+            svg.selectAll('*').remove();
+
+            const lx = 310, cx = 640, rx = 970, cy = 360;
+
+            // Linhas de transmissão para o núcleo
+            const beamL = svg.append('line').attr('x1', lx + 150).attr('y1', cy).attr('x2', cx - 125).attr('y2', cy)
+                .attr('stroke', PRIMARY()).attr('stroke-width', 5).attr('stroke-dasharray', '10,7').attr('opacity', 0);
+            const beamR = svg.append('line').attr('x1', rx - 150).attr('y1', cy).attr('x2', cx + 125).attr('y2', cy)
+                .attr('stroke', ACCENT2()).attr('stroke-width', 5).attr('stroke-dasharray', '10,7').attr('opacity', 0);
+
+            function buildRotor(x, y, col, spinClass, title, sub, tags) {
+                const g = svg.append('g').attr('transform', `translate(${x},${y})`).attr('opacity', 0);
+                g.append('circle').attr('class', 'halo').attr('r', 165).attr('fill', col).attr('opacity', 0.09);
+                g.append('circle').attr('class', spinClass).attr('r', 152).attr('fill', 'none')
+                    .attr('stroke', col).attr('stroke-width', 4).attr('stroke-dasharray', '18,12');
+                g.append('circle').attr('r', 124).attr('fill', CARDBG()).attr('stroke', col).attr('stroke-width', 3);
+                g.append('text').attr('y', -18).attr('text-anchor', 'middle').attr('font-size', 26).attr('font-weight', '900')
+                    .attr('fill', col).text(title);
+                g.append('text').attr('y', 14).attr('text-anchor', 'middle').attr('font-size', 16).attr('font-weight', '700')
+                    .attr('fill', TEXT()).text(sub);
+                tags.forEach((t, ti) => {
+                    const ang = (-90 + ti * (360 / tags.length)) * Math.PI / 180;
+                    const tx = Math.cos(ang) * 215, ty = Math.sin(ang) * 215;
+                    const pill = g.append('g').attr('transform', `translate(${tx},${ty})`);
+                    pill.append('rect').attr('x', -86).attr('y', -18).attr('width', 172).attr('height', 36).attr('rx', 18)
+                        .attr('fill', CARDBG()).attr('stroke', col).attr('stroke-width', 2);
+                    pill.append('text').attr('y', 5).attr('text-anchor', 'middle').attr('font-size', 13.5).attr('font-weight', '700')
+                        .attr('fill', TEXT()).text(t);
+                });
+                return g;
+            }
+
+            const rotorItil = buildRotor(lx, cy, PRIMARY(), 'dk-spin', 'ITIL 4 · SVS', 'Utilidade + Garantia',
+                ['7 Princípios', '4 Dimensões', '34 Práticas', 'Melhoria Contínua']);
+            const rotorIso = buildRotor(rx, cy, ACCENT2(), 'dk-spin-rev', 'ISO 27001 · SGSI', 'C · I · D + Riscos',
+                ['Organizacional', 'Pessoas', 'Físico', 'Tecnológico']);
+
+            const core = svg.append('g').attr('transform', `translate(${cx},${cy})`).attr('opacity', 0);
+            core.append('circle').attr('class', 'core-pulse').attr('r', 120).attr('fill', ACCENT3()).attr('opacity', 0.14);
+            core.append('circle').attr('r', 104).attr('fill', CARDBG()).attr('stroke', ACCENT3()).attr('stroke-width', 4);
+            core.append('text').attr('y', -26).attr('text-anchor', 'middle').attr('font-size', 14).attr('font-weight', '800')
+                .attr('letter-spacing', 2).attr('fill', ACCENT3()).text('ATIVO CRÍTICO');
+            core.append('text').attr('y', 6).attr('text-anchor', 'middle').attr('font-size', 23).attr('font-weight', '900')
+                .attr('fill', TEXT()).text('PEP / Portal');
+            core.append('text').attr('y', 34).attr('text-anchor', 'middle').attr('font-size', 15).attr('font-weight', '700')
+                .attr('fill', PRIMARY()).text('Valor + Proteção');
+
+            // Pulso perpétuo de energia convergente
+            (function energyLoop() {
+                core.select('.core-pulse').transition().duration(1100).attr('r', 134).attr('opacity', 0.25)
+                    .transition().duration(1100).attr('r', 118).attr('opacity', 0.13);
+                svg.append('circle').attr('cx', lx + 150).attr('cy', cy).attr('r', 7).attr('fill', PRIMARY())
+                    .transition().duration(950).ease(d3.easeQuadIn).attr('cx', cx - 106).attr('opacity', 0.2).remove();
+                svg.append('circle').attr('cx', rx - 150).attr('cy', cy).attr('r', 7).attr('fill', ACCENT2())
+                    .transition().duration(950).ease(d3.easeQuadIn).attr('cx', cx + 106).attr('opacity', 0.2).remove();
+                setTimeout(energyLoop, 1200);
+            })();
+
+            stepPlayer('motores', 's5', {
+                total: 8, loopFrom: 4, interval: 1550,
+                render(n, dur) {
+                    const active = n - 4;
+                    rotorItil.transition().duration(dur).attr('opacity', n >= 0 ? 1 : 0);
+                    beamL.transition().duration(dur).attr('opacity', n >= 1 ? 0.75 : 0);
+                    core.transition().duration(dur).attr('opacity', n >= 1 ? 1 : 0);
+                    rotorIso.transition().duration(dur).attr('opacity', n >= 2 ? 1 : 0);
+                    beamR.transition().duration(dur).attr('opacity', n >= 3 ? 0.75 : 0);
+
+                    rotorItil.select('.halo').transition().duration(350).attr('opacity', (active === 0 || active === 1) ? 0.26 : 0.09);
+                    rotorIso.select('.halo').transition().duration(350).attr('opacity', (active === 2 || active === 3) ? 0.26 : 0.09);
+                    syncPills('motores-pill', 4, active);
+                }
+            });
+        })();
+
+        // ============================================================
+        // S6: PIPELINE DE RISCOS ATÉ A SOA (ISO 27001 / 27005)
+        // ============================================================
+        (function () {
+            const svg = d3.select('#soa-svg');
+            svg.selectAll('*').remove();
+
+            const defs = svg.append('defs');
+            defs.append('marker').attr('id', 'soaArr').attr('viewBox', '0 0 10 10').attr('refX', 9).attr('refY', 5)
+                .attr('markerWidth', 7).attr('markerHeight', 7).attr('orient', 'auto')
+                .append('path').attr('d', 'M0,1 L9,5 L0,9 Z').attr('fill', TEXTSOFTER());
+
+            const stages = [
+                { x: 175, w: 230, h: 250, col: ACCENT3(), step: 'ETAPA 1', title: 'Contexto e Escopo', lines: ['Questões int./externas', 'Leis (LGPD) e contratos', 'Interfaces de terceiros', 'Escopo documentado'] },
+                { x: 475, w: 245, h: 250, col: ACCENT4(), step: 'ETAPA 2', title: 'Avaliação (27005)', lines: ['1. Identificar ativos/riscos', '2. Analisar prob. × impacto', '3. Avaliar vs apetite', 'Priorizar c/ Risk Owner'] },
+                { x: 785, w: 245, h: 250, col: ACCENT2(), step: 'ETAPA 3', title: '4 Tratamentos', lines: ['• Evitar a atividade', '• Modificar c/ controles', '• Compartilhar (seguro)', '• Reter c/ decisão'] },
+                { x: 1095, w: 240, h: 250, col: PRIMARY(), step: 'ETAPA 4', title: 'SoA + Residual', lines: ['Conferir Anexo A (93)', 'Justificar incluídos', 'Justificar excluídos', 'Aceite do risco residual'] }
+            ];
+            const cy = 360;
+
+            const arrows = [];
+            for (let i = 0; i < stages.length - 1; i++) {
+                const x1 = stages[i].x + stages[i].w / 2 + 8;
+                const x2 = stages[i + 1].x - stages[i + 1].w / 2 - 10;
+                arrows.push(svg.append('line').attr('x1', x1).attr('y1', cy).attr('x2', x2).attr('y2', cy)
+                    .attr('stroke', TEXTSOFTER()).attr('stroke-width', 3).attr('marker-end', 'url(#soaArr)').attr('opacity', 0));
+            }
+
+            // Laço superior de monitoramento contínuo
+            const fbLoop = svg.append('g').attr('opacity', 0);
+            fbLoop.append('path').attr('d', 'M 1095 215 C 1095 105, 175 105, 175 215')
+                .attr('fill', 'none').attr('stroke', PRIMARY()).attr('stroke-width', 2.5).attr('stroke-dasharray', '9,7');
+            fbLoop.append('text').attr('x', 640).attr('y', 112).attr('text-anchor', 'middle').attr('font-size', 15).attr('font-weight', '800')
+                .attr('fill', PRIMARY()).text('↻ Monitoramento, Auditoria Interna e Reavaliação em Mudanças Significativas');
+
+            const cards = stages.map(s => {
+                const g = svg.append('g').attr('transform', `translate(${s.x},${cy})`).attr('opacity', 0);
+                g.append('rect').attr('x', -s.w / 2).attr('y', -s.h / 2).attr('width', s.w).attr('height', s.h).attr('rx', 20)
+                    .attr('fill', CARDBG()).attr('stroke', s.col).attr('stroke-width', 3);
+                g.append('rect').attr('class', 'tint').attr('x', -s.w / 2).attr('y', -s.h / 2).attr('width', s.w).attr('height', s.h).attr('rx', 20)
+                    .attr('fill', s.col).attr('opacity', 0.08);
+                g.append('text').attr('y', -s.h / 2 + 34).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-weight', '800')
+                    .attr('letter-spacing', 2).attr('fill', s.col).text(s.step);
+                g.append('text').attr('y', -s.h / 2 + 68).attr('text-anchor', 'middle').attr('font-size', 21).attr('font-weight', '900')
+                    .attr('fill', TEXT()).text(s.title);
+                s.lines.forEach((ln, li) => {
+                    g.append('text').attr('y', -s.h / 2 + 115 + li * 31).attr('text-anchor', 'middle').attr('font-size', 15.5).attr('font-weight', '600')
+                        .attr('fill', TEXTSOFT()).text(ln);
+                });
+                return g;
+            });
+
+            const orb = svg.append('circle').attr('r', 13).attr('cx', stages[0].x).attr('cy', cy + 158)
+                .attr('fill', PRIMARY()).attr('opacity', 0);
+
+            stepPlayer('soa', 's6', {
+                total: 8, loopFrom: 4, interval: 1550,
+                render(n, dur, prev) {
+                    const active = n - 4;
+                    cards.forEach((c, j) => {
+                        c.transition().duration(dur).attr('opacity', j <= n ? 1 : 0);
+                        c.select('.tint').transition().duration(350).attr('opacity', j === active ? 0.24 : 0.08);
+                    });
+                    arrows.forEach((a, j) => a.transition().duration(dur).attr('opacity', n >= j + 1 ? 1 : 0));
+                    fbLoop.transition().duration(dur).attr('opacity', n >= 3 ? 1 : 0);
+                    syncPills('soa-pill', 4, active);
+                    if (active < 0) { orb.transition().duration(dur).attr('opacity', 0); return; }
+                    const wrap = prev === 7 && n === 4;
+                    orb.interrupt().attr('opacity', 1).attr('fill', stages[active].col)
+                        .transition().duration(wrap ? 0 : 650).ease(d3.easeCubicInOut)
+                        .attr('cx', stages[active].x);
+                }
+            });
+        })();
+
+        // ============================================================
+        // S8: PONTE 1 (BPMN Triagem na Central de Serviço -> 4 Rotas + Problema)
+        // ============================================================
+        (function () {
+            const svg = d3.select('#ponte1-svg');
+            svg.selectAll('*').remove();
+
+            // Nó inicial: Central de Serviço
+            const desk = svg.append('g').attr('transform', 'translate(150,360)');
+            desk.append('rect').attr('x', -110).attr('y', -70).attr('width', 220).attr('height', 140).attr('rx', 18)
+                .attr('fill', CARDBG()).attr('stroke', PRIMARY()).attr('stroke-width', 3);
+            desk.append('text').attr('y', -18).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-weight', '800')
+                .attr('fill', PRIMARY()).text('PONTO ÚNICO');
+            desk.append('text').attr('y', 12).attr('text-anchor', 'middle').attr('font-size', 21).attr('font-weight', '900')
+                .attr('fill', TEXT()).text('Central de Serviço');
+            desk.append('text').attr('y', 40).attr('text-anchor', 'middle').attr('font-size', 14).attr('fill', TEXTSOFT()).text('Registro + Categorização');
+
+            // Gateway BPMN (losango)
+            const gx = 420, gy = 360;
+            svg.append('line').attr('x1', 260).attr('y1', gy).attr('x2', gx - 72).attr('y2', gy)
+                .attr('stroke', TEXTSOFTER()).attr('stroke-width', 3);
+            const gw = svg.append('g').attr('transform', `translate(${gx},${gy})`);
+            gw.append('polygon').attr('points', '0,-72 72,0 0,72 -72,0')
+                .attr('fill', CARDBG()).attr('stroke', ACCENT4()).attr('stroke-width', 3.5);
+            gw.append('text').attr('y', -4).attr('text-anchor', 'middle').attr('font-size', 15).attr('font-weight', '800')
+                .attr('fill', TEXT()).text('Triagem');
+            gw.append('text').attr('y', 16).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', '700')
+                .attr('fill', ACCENT4()).text('Imp. × Urg.');
+
+            const lanes = [
+                { y: 115, col: ACCENT3(), title: 'Requisição Padronizada (T2)', sub: 'Catálogo + Aprovação · Não distorce SLA de incidente', tag: 'CATÁLOGO' },
+                { y: 275, col: ACCENT4(), title: 'Evento Preventivo (T8: disco 92%)', sub: 'Monitoramento dispara Mudança Padrão antes da queda', tag: 'PREVENÇÃO' },
+                { y: 445, col: PRIMARY(), title: 'Incidente Operacional P1..P4 (T1/T7)', sub: 'DSS02 · Restaurar rápido (P1 em 4 h) + Comunicar cidadão', tag: 'RESTAURAR' },
+                { y: 605, col: ACCENT2(), title: 'Incidente de Segurança (T4) → Problema', sub: 'ISO 5.24 a 5.28 + DSS03 · Bloquear conta + 5 Porquês', tag: 'CAUSA RAIZ' }
+            ];
+
+            const lanePaths = [];
+            const laneBoxes = lanes.map(ln => {
+                const p = svg.append('path')
+                    .attr('d', `M ${gx + 72} ${gy} C 560 ${gy}, 560 ${ln.y}, 660 ${ln.y}`)
+                    .attr('fill', 'none').attr('stroke', ln.col).attr('stroke-width', 3).attr('opacity', 0);
+                lanePaths.push(p);
+
+                const g = svg.append('g').attr('transform', `translate(940,${ln.y})`).attr('opacity', 0);
+                g.append('rect').attr('x', -275).attr('y', -52).attr('width', 550).attr('height', 104).attr('rx', 16)
+                    .attr('fill', CARDBG()).attr('stroke', ln.col).attr('stroke-width', 2.8);
+                g.append('rect').attr('class', 'tint').attr('x', -275).attr('y', -52).attr('width', 550).attr('height', 104).attr('rx', 16)
+                    .attr('fill', ln.col).attr('opacity', 0.08);
+                g.append('rect').attr('x', 135).attr('y', -36).attr('width', 120).attr('height', 26).attr('rx', 13)
+                    .attr('fill', ln.col).attr('opacity', 0.18);
+                g.append('text').attr('x', 195).attr('y', -18).attr('text-anchor', 'middle').attr('font-size', 12).attr('font-weight', '800')
+                    .attr('fill', ln.col).text(ln.tag);
+                g.append('text').attr('x', -252).attr('y', -8).attr('text-anchor', 'start').attr('font-size', 19).attr('font-weight', '800')
+                    .attr('fill', TEXT()).text(ln.title);
+                g.append('text').attr('x', -252).attr('y', 24).attr('text-anchor', 'start').attr('font-size', 14.5).attr('font-weight', '600')
+                    .attr('fill', TEXTSOFT()).text(ln.sub);
+                return g;
+            });
+
+            const token = svg.append('circle').attr('r', 12).attr('opacity', 0);
+
+            stepPlayer('ponte1', 's8', {
+                total: 8, loopFrom: 4, interval: 1650,
+                render(n, dur) {
+                    const active = n - 4;
+                    laneBoxes.forEach((b, j) => {
+                        b.transition().duration(dur).attr('opacity', j <= n ? 1 : 0);
+                        b.select('.tint').transition().duration(350).attr('opacity', j === active ? 0.25 : 0.08);
+                    });
+                    lanePaths.forEach((p, j) => p.transition().duration(dur).attr('opacity', j <= n ? 0.85 : 0));
+                    syncPills('ponte1-pill', 4, active);
+                    if (active < 0) { token.interrupt().attr('opacity', 0); return; }
+                    const target = lanes[active];
+                    token.interrupt().attr('cx', 150).attr('cy', gy).attr('fill', target.col).attr('opacity', 1)
+                        .transition().duration(420).attr('cx', gx).attr('cy', gy)
+                        .transition().duration(700).ease(d3.easeCubicOut).attr('cx', 665).attr('cy', target.y);
+                }
+            });
+        })();
+
+        // ============================================================
+        // S9: PONTE 2 (Ciclo IAM + Catálogo: Provisionar -> MFA -> RBAC -> Desprovisionar)
+        // ============================================================
+        (function () {
+            const svg = d3.select('#ponte2-svg');
+            svg.selectAll('*').remove();
+
+            const gates = [
+                { x: 185, y: 310, col: PRIMARY(), num: 'PORTÃO 1', title: 'Provisionar', l1: 'Catálogo de Requisição', l2: 'Identidade única individual', l3: 'Solicitar ≠ Aprovar ≠ Criar' },
+                { x: 490, y: 310, col: ACCENT3(), num: 'PORTÃO 2', title: 'Autenticar (MFA)', l1: 'Quem é você?', l2: '2+ fatores de categorias', l3: 'distintas (saber/possuir/ser)' },
+                { x: 795, y: 310, col: ACCENT4(), num: 'PORTÃO 3', title: 'Autorizar (RBAC)', l1: 'O que pode fazer?', l2: 'Menor privilégio por função', l3: 'Need-to-know · Sem clonar' },
+                { x: 1100, y: 310, col: ACCENT2(), num: 'PORTÃO 4', title: 'Desprovisionar', l1: 'Gatilho imediato do RH', l2: 'Revoga acessos e credenciais', l3: 'Contas órfãs = ZERO (F5/T4)' }
+            ];
+
+            svg.append('line').attr('x1', 150).attr('y1', 555).attr('x2', 1130).attr('y2', 555)
+                .attr('stroke', PRIMARY()).attr('stroke-width', 4).attr('opacity', 0.25);
+            svg.append('text').attr('x', 640).attr('y', 605).attr('text-anchor', 'middle').attr('font-size', 16).attr('font-weight', '700')
+                .attr('fill', TEXTSOFT()).text('Auditoria contínua de logs e revisão periódica de direitos de acesso (ISO/IEC 27002 · 5.15 a 5.18 / COBIT DSS05)');
+
+            const cards = gates.map(gt => {
+                const g = svg.append('g').attr('transform', `translate(${gt.x},${gt.y})`).attr('opacity', 0);
+                g.append('rect').attr('x', -132).attr('y', -165).attr('width', 264).attr('height', 290).attr('rx', 22)
+                    .attr('fill', CARDBG()).attr('stroke', gt.col).attr('stroke-width', 3);
+                g.append('rect').attr('class', 'tint').attr('x', -132).attr('y', -165).attr('width', 264).attr('height', 290).attr('rx', 22)
+                    .attr('fill', gt.col).attr('opacity', 0.08);
+                g.append('rect').attr('x', -68).attr('y', -142).attr('width', 136).attr('height', 28).attr('rx', 14)
+                    .attr('fill', gt.col).attr('opacity', 0.18);
+                g.append('text').attr('y', -123).attr('text-anchor', 'middle').attr('font-size', 12.5).attr('font-weight', '800')
+                    .attr('fill', gt.col).text(gt.num);
+                g.append('text').attr('y', -78).attr('text-anchor', 'middle').attr('font-size', 22).attr('font-weight', '900')
+                    .attr('fill', TEXT()).text(gt.title);
+                [gt.l1, gt.l2, gt.l3].forEach((ln, li) => {
+                    g.append('text').attr('y', -22 + li * 36).attr('text-anchor', 'middle').attr('font-size', 15.5).attr('font-weight', '600')
+                        .attr('fill', TEXTSOFT()).text(ln);
+                });
+                g.append('circle').attr('class', 'node').attr('cy', 245).attr('r', 16)
+                    .attr('fill', CARDBG()).attr('stroke', gt.col).attr('stroke-width', 3.5);
+                return g;
+            });
+
+            const badge = svg.append('g').attr('opacity', 0);
+            badge.append('rect').attr('x', -48).attr('y', -18).attr('width', 96).attr('height', 36).attr('rx', 10)
+                .attr('fill', PRIMARY());
+            const badgeTxt = badge.append('text').attr('y', 6).attr('text-anchor', 'middle').attr('font-size', 14).attr('font-weight', '800')
+                .attr('fill', BG()).text('ID ATIVA');
+
+            stepPlayer('ponte2', 's9', {
+                total: 8, loopFrom: 4, interval: 1600,
+                render(n, dur, prev) {
+                    const active = n - 4;
+                    cards.forEach((c, j) => {
+                        c.transition().duration(dur).attr('opacity', j <= n ? 1 : 0);
+                        c.select('.tint').transition().duration(350).attr('opacity', j === active ? 0.25 : 0.08);
+                        c.select('.node').transition().duration(350).attr('r', j === active ? 22 : 16);
+                    });
+                    syncPills('ponte2-pill', 4, active);
+                    if (active < 0) { badge.transition().duration(dur).attr('opacity', 0); return; }
+                    const labels = ['CRIADA', 'MFA OK', 'RBAC OK', 'REVOGADA'];
+                    const wrap = prev === 7 && n === 4;
+                    badge.select('rect').attr('fill', gates[active].col);
+                    badgeTxt.text(labels[active]);
+                    badge.interrupt().attr('opacity', 1)
+                        .transition().duration(wrap ? 0 : 650).ease(d3.easeCubicInOut)
+                        .attr('transform', `translate(${gates[active].x}, 555)`);
+                }
+            });
+        })();
+
+        // ============================================================
+        // S10: PONTE 3 (3 Trilhos de Mudança RFC + Rollback e PIR)
+        // ============================================================
+        (function () {
+            const svg = d3.select('#ponte3-svg');
+            svg.selectAll('*').remove();
+
+            // Origem: RFC + Risco
+            const rfc = svg.append('g').attr('transform', 'translate(160,340)');
+            rfc.append('rect').attr('x', -115).attr('y', -85).attr('width', 230).attr('height', 170).attr('rx', 20)
+                .attr('fill', CARDBG()).attr('stroke', ACCENT3()).attr('stroke-width', 3);
+            rfc.append('text').attr('y', -36).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-weight', '800')
+                .attr('fill', ACCENT3()).text('ENTRADA BAI06 / 8.32');
+            rfc.append('text').attr('y', -2).attr('text-anchor', 'middle').attr('font-size', 23).attr('font-weight', '900')
+                .attr('fill', TEXT()).text('Registrar RFC');
+            rfc.append('text').attr('y', 30).attr('text-anchor', 'middle').attr('font-size', 15).attr('fill', TEXTSOFT()).text('Probabilidade × Impacto');
+            rfc.append('text').attr('y', 56).attr('text-anchor', 'middle').attr('font-size', 14).attr('font-weight', '700')
+                .attr('fill', PRIMARY()).text('+ Plano de Rollback');
+
+            const tracks = [
+                { y: 145, col: PRIMARY(), title: '1. Padrão (Pré-autorizada)', sub: 'Baixo risco e procedimento conhecido · Agenda direto sem comitê' },
+                { y: 340, col: ACCENT3(), title: '2. Normal (Autoridade pelo Risco)', sub: 'Ex.: PEP v8.2 → Comitê + CISO · Homologação + Backup testado + Domingo 02h' },
+                { y: 535, col: ACCENT2(), title: '3. Emergencial (Rito Acelerado)', sub: 'Apenas exploração ativa / P1 grave · Autoridade emergencial + Revisão depois' }
+            ];
+
+            const trackGroups = tracks.map(tr => {
+                const g = svg.append('g').attr('opacity', 0);
+                g.append('path').attr('d', `M 275 340 C 350 340, 350 ${tr.y}, 415 ${tr.y}`)
+                    .attr('fill', 'none').attr('stroke', tr.col).attr('stroke-width', 3);
+                g.append('rect').attr('x', 415).attr('y', tr.y - 54).attr('width', 515).attr('height', 108).attr('rx', 18)
+                    .attr('fill', CARDBG()).attr('stroke', tr.col).attr('stroke-width', 2.8);
+                g.append('rect').attr('class', 'tint').attr('x', 415).attr('y', tr.y - 54).attr('width', 515).attr('height', 108).attr('rx', 18)
+                    .attr('fill', tr.col).attr('opacity', 0.08);
+                g.append('text').attr('x', 438).attr('y', tr.y - 10).attr('font-size', 20).attr('font-weight', '800')
+                    .attr('fill', TEXT()).text(tr.title);
+                g.append('text').attr('x', 438).attr('y', tr.y + 24).attr('font-size', 14).attr('font-weight', '600')
+                    .attr('fill', TEXTSOFT()).text(tr.sub);
+                g.append('path').attr('d', `M 930 ${tr.y} C 985 ${tr.y}, 985 340, 1035 340`)
+                    .attr('fill', 'none').attr('stroke', tr.col).attr('stroke-width', 3);
+                return g;
+            });
+
+            // Destino: Janela + Rollback / PIR
+            const out = svg.append('g').attr('transform', 'translate(1140,340)').attr('opacity', 0);
+            out.append('rect').attr('x', -105).attr('y', -115).attr('width', 210).attr('height', 230).attr('rx', 20)
+                .attr('fill', CARDBG()).attr('stroke', ACCENT4()).attr('stroke-width', 3);
+            out.append('rect').attr('class', 'tint').attr('x', -105).attr('y', -115).attr('width', 210).attr('height', 230).attr('rx', 20)
+                .attr('fill', ACCENT4()).attr('opacity', 0.09);
+            out.append('text').attr('y', -68).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-weight', '800')
+                .attr('fill', ACCENT4()).text('JANELA + VALIDAÇÃO');
+            out.append('text').attr('y', -30).attr('text-anchor', 'middle').attr('font-size', 21).attr('font-weight', '900')
+                .attr('fill', TEXT()).text('Sucesso?');
+            out.append('text').attr('y', 8).attr('text-anchor', 'middle').attr('font-size', 15).attr('font-weight', '700')
+                .attr('fill', PRIMARY()).text('Sim → PIR em 48 h');
+            out.append('text').attr('y', 42).attr('text-anchor', 'middle').attr('font-size', 15).attr('font-weight', '700')
+                .attr('fill', ACCENT2()).text('Não → Rollback (60m)');
+            out.append('text').attr('y', 82).attr('text-anchor', 'middle').attr('font-size', 13).attr('fill', TEXTSOFT()).text('Lições na Base');
+
+            // Arco inferior de rollback seguro
+            const rbArc = svg.append('path').attr('d', 'M 1140 465 C 1140 655, 160 655, 160 435')
+                .attr('fill', 'none').attr('stroke', ACCENT2()).attr('stroke-width', 2.8).attr('stroke-dasharray', '10,7').attr('opacity', 0);
+            const rbTxt = svg.append('text').attr('x', 650).attr('y', 645).attr('text-anchor', 'middle').attr('font-size', 15).attr('font-weight', '800')
+                .attr('fill', ACCENT2()).attr('opacity', 0).text('↩ Ponto de Decisão: se instável no tempo limite, executa Rollback testado sem improvisar no banco');
+
+            const pkt = svg.append('circle').attr('r', 12).attr('opacity', 0);
+
+            stepPlayer('ponte3', 's10', {
+                total: 8, loopFrom: 4, interval: 1650,
+                render(n, dur) {
+                    const active = n - 4;
+                    trackGroups.forEach((tg, j) => {
+                        tg.transition().duration(dur).attr('opacity', j <= n ? 1 : 0);
+                        tg.select('.tint').transition().duration(350).attr('opacity', j === active ? 0.25 : 0.08);
+                    });
+                    out.transition().duration(dur).attr('opacity', n >= 3 ? 1 : 0);
+                    out.select('.tint').transition().duration(350).attr('opacity', active === 3 ? 0.26 : 0.09);
+                    rbArc.transition().duration(dur).attr('opacity', n >= 3 ? 0.85 : 0);
+                    rbTxt.transition().duration(dur).attr('opacity', n >= 3 ? 1 : 0);
+                    syncPills('ponte3-pill', 4, active);
+
+                    if (active < 0) { pkt.interrupt().attr('opacity', 0); return; }
+                    if (active < 3) {
+                        const tr = tracks[active];
+                        pkt.interrupt().attr('cx', 275).attr('cy', 340).attr('fill', tr.col).attr('opacity', 1)
+                            .transition().duration(500).attr('cx', 670).attr('cy', tr.y)
+                            .transition().duration(500).attr('cx', 1035).attr('cy', 340);
+                    } else {
+                        pkt.interrupt().attr('cx', 1140).attr('cy', 465).attr('fill', ACCENT2()).attr('opacity', 1)
+                            .transition().duration(950).ease(d3.easeCubicInOut).attr('cx', 160).attr('cy', 465);
+                    }
+                }
+            });
+        })();
+
+        // ============================================================
+        // S11: PONTE 4 (Régua Temporal BIA: RPO <- Queda -> RTO dentro do SLA)
+        // ============================================================
+        (function () {
+            const svg = d3.select('#ponte4-svg');
+            svg.selectAll('*').remove();
+
+            const yAxis = 380;
+            const xBk = 200, xFail = 600, xRto = 960, xBad = 1170;
+
+            // Eixo principal do tempo
+            svg.append('line').attr('x1', 90).attr('y1', yAxis).attr('x2', 1210).attr('y2', yAxis)
+                .attr('stroke', TEXT()).attr('stroke-width', 4).attr('opacity', 0.35);
+
+            // Faixa RPO (esquerda da falha)
+            const gRpo = svg.append('g').attr('opacity', 0);
+            gRpo.append('rect').attr('x', xBk).attr('y', yAxis - 155).attr('width', xFail - xBk).attr('height', 120).attr('rx', 18)
+                .attr('fill', ACCENT3()).attr('opacity', 0.14);
+            gRpo.append('rect').attr('x', xBk).attr('y', yAxis - 155).attr('width', xFail - xBk).attr('height', 120).attr('rx', 18)
+                .attr('fill', 'none').attr('stroke', ACCENT3()).attr('stroke-width', 3);
+            gRpo.append('text').attr('x', (xBk + xFail) / 2).attr('y', yAxis - 108).attr('text-anchor', 'middle')
+                .attr('font-size', 26).attr('font-weight', '900').attr('fill', ACCENT3()).text('← RPO (Dados)');
+            gRpo.append('text').attr('x', (xBk + xFail) / 2).attr('y', yAxis - 70).attr('text-anchor', 'middle')
+                .attr('font-size', 16).attr('font-weight', '600').attr('fill', TEXT()).text('Limite aceitável de perda de dados');
+            gRpo.append('circle').attr('cx', xBk).attr('cy', yAxis).attr('r', 13).attr('fill', ACCENT3());
+            gRpo.append('text').attr('x', xBk).attr('y', yAxis + 42).attr('text-anchor', 'middle')
+                .attr('font-size', 16).attr('font-weight', '800').attr('fill', ACCENT3()).text('Último Backup Testado');
+
+            // Marco central: Disrupção
+            const gFail = svg.append('g').attr('transform', `translate(${xFail},${yAxis})`);
+            gFail.append('line').attr('y1', -230).attr('y2', 140).attr('stroke', ACCENT2()).attr('stroke-width', 4).attr('stroke-dasharray', '8,6');
+            const failRing = gFail.append('circle').attr('r', 24).attr('fill', ACCENT2()).attr('opacity', 0.25);
+            gFail.append('circle').attr('r', 14).attr('fill', ACCENT2());
+            gFail.append('text').attr('y', -245).attr('text-anchor', 'middle').attr('font-size', 18).attr('font-weight', '900')
+                .attr('fill', ACCENT2()).text('⚡ INTERRUPÇÃO (t = 0)');
+
+            (function pulseFail() {
+                failRing.transition().duration(900).attr('r', 42).attr('opacity', 0.05)
+                    .transition().duration(900).attr('r', 22).attr('opacity', 0.28).on('end', pulseFail);
+            })();
+
+            // Faixa RTO (direita da falha)
+            const gRto = svg.append('g').attr('opacity', 0);
+            gRto.append('rect').attr('x', xFail).attr('y', yAxis - 155).attr('width', xRto - xFail).attr('height', 120).attr('rx', 18)
+                .attr('fill', PRIMARY()).attr('opacity', 0.14);
+            gRto.append('rect').attr('x', xFail).attr('y', yAxis - 155).attr('width', xRto - xFail).attr('height', 120).attr('rx', 18)
+                .attr('fill', 'none').attr('stroke', PRIMARY()).attr('stroke-width', 3);
+            gRto.append('text').attr('x', (xFail + xRto) / 2).attr('y', yAxis - 108).attr('text-anchor', 'middle')
+                .attr('font-size', 26).attr('font-weight', '900').attr('fill', PRIMARY()).text('RTO (Tempo) →');
+            gRto.append('text').attr('x', (xFail + xRto) / 2).attr('y', yAxis - 70).attr('text-anchor', 'middle')
+                .attr('font-size', 16).attr('font-weight', '600').attr('fill', TEXT()).text('Tempo máximo para retomar serviço');
+            gRto.append('circle').attr('cx', xRto).attr('cy', yAxis).attr('r', 13).attr('fill', PRIMARY());
+            gRto.append('text').attr('x', xRto).attr('y', yAxis + 42).attr('text-anchor', 'middle')
+                .attr('font-size', 16).attr('font-weight', '800').attr('fill', PRIMARY()).text('Retomada no SLA (≤ 43 min)');
+
+            // Alerta de estouro quando falta teste / plantão 24x7
+            const gBurst = svg.append('g').attr('opacity', 0);
+            gBurst.append('line').attr('x1', xRto).attr('y1', yAxis).attr('x2', xBad).attr('y2', yAxis)
+                .attr('stroke', ACCENT2()).attr('stroke-width', 7);
+            gBurst.append('circle').attr('cx', xBad).attr('cy', yAxis).attr('r', 13).attr('fill', ACCENT2());
+            gBurst.append('text').attr('x', xBad - 30).attr('y', yAxis - 30).attr('text-anchor', 'middle')
+                .attr('font-size', 16).attr('font-weight', '900').attr('fill', ACCENT2()).text('Sem teste/24×7: 9 h!');
+
+            // Base BIA + PCN
+            const gBia = svg.append('g').attr('opacity', 0);
+            gBia.append('rect').attr('x', 190).attr('y', 505).attr('width', 900).attr('height', 120).attr('rx', 18)
+                .attr('fill', CARDBG()).attr('stroke', ACCENT4()).attr('stroke-width', 2.8);
+            gBia.append('text').attr('x', 640).attr('y', 550).attr('text-anchor', 'middle').attr('font-size', 20).attr('font-weight', '800')
+                .attr('fill', TEXT()).text('BIA define prioridades, RTO e RPO · PCN foca nas consequências da disrupção');
+            gBia.append('text').attr('x', 640).attr('y', 588).attr('text-anchor', 'middle').attr('font-size', 16).attr('font-weight', '600')
+                .attr('fill', TEXTSOFT()).text('Exercícios periódicos validam o restore antes da crise (ISO 22301 + ISO/IEC 27002)');
+
+            stepPlayer('ponte4', 's11', {
+                total: 8, loopFrom: 4, interval: 1600,
+                render(n, dur) {
+                    const active = n - 4;
+                    gRpo.transition().duration(dur).attr('opacity', n >= 0 ? 1 : 0);
+                    gRto.transition().duration(dur).attr('opacity', n >= 1 ? 1 : 0);
+                    gBurst.transition().duration(dur).attr('opacity', n >= 2 ? 1 : 0);
+                    gBia.transition().duration(dur).attr('opacity', n >= 3 ? 1 : 0);
+                    syncPills('ponte4-pill', 4, active);
+                }
+            });
+        })();
+
+        // ============================================================
+        // S13: ESCADA DE 3 ONDAS (0 a 24 meses com Orbe Escalador em Loop)
+        // ============================================================
+        (function () {
+            const svg = d3.select('#ondas-svg');
+            svg.selectAll('*').remove();
+
+            const baseY = 610;
+            const ondas = [
+                {
+                    x: 130, w: 310, topY: 410, col: PRIMARY(),
+                    tag: 'ONDA 1 · 0 A 6 MESES', title: 'Fundação', cap: 'Capacidade: 0/1 → 1/2',
+                    items: ['• Comitê de TI + Weill & Ross', '• Política SGSI + DPO/CISO', '• Fim de senhas divididas', '• Triagem P1..P4 e RFC crítica']
+                },
+                {
+                    x: 485, w: 310, topY: 265, col: ACCENT3(),
+                    tag: 'ONDA 2 · 6 A 12 MESES', title: 'Estruturação', cap: 'Capacidade: 1/2 → 2',
+                    items: ['• PMO de controle (≤ 12 proj.)', '• Catálogo acessos e SaaS', '• SoA + BIA + Backup testado', '• 1º ciclo do BSC de TI']
+                },
+                {
+                    x: 840, w: 310, topY: 115, col: ACCENT2(),
+                    tag: 'ONDA 3 · 12 A 24 MESES', title: 'Otimização', cap: 'Alvo: Nível 2 ou 3 (porte)',
+                    items: ['• Auditoria interna do SGSI', '• Análise crítica pela Direção', '• Melhoria (7 perguntas ITIL)', '• Piloto gradual Zero Trust']
+                }
+            ];
+
+            const stepGroups = ondas.map(o => {
+                const h = baseY - o.topY;
+                const g = svg.append('g').attr('opacity', 0);
+                g.append('rect').attr('x', o.x).attr('y', o.topY).attr('width', o.w).attr('height', h).attr('rx', 20)
+                    .attr('fill', CARDBG()).attr('stroke', o.col).attr('stroke-width', 3);
+                g.append('rect').attr('class', 'tint').attr('x', o.x).attr('y', o.topY).attr('width', o.w).attr('height', h).attr('rx', 20)
+                    .attr('fill', o.col).attr('opacity', 0.08);
+                g.append('text').attr('x', o.x + o.w / 2).attr('y', o.topY + 32).attr('text-anchor', 'middle')
+                    .attr('font-size', 13).attr('font-weight', '800').attr('letter-spacing', 1.5).attr('fill', o.col).text(o.tag);
+                g.append('text').attr('x', o.x + o.w / 2).attr('y', o.topY + 66).attr('text-anchor', 'middle')
+                    .attr('font-size', 25).attr('font-weight', '900').attr('fill', TEXT()).text(o.title);
+                g.append('text').attr('x', o.x + o.w / 2).attr('y', o.topY + 94).attr('text-anchor', 'middle')
+                    .attr('font-size', 14.5).attr('font-weight', '800').attr('fill', o.col).text(o.cap);
+                o.items.forEach((it, idx) => {
+                    g.append('text').attr('x', o.x + 22).attr('y', o.topY + 132 + idx * 30)
+                        .attr('font-size', 15).attr('font-weight', '600').attr('fill', TEXTSOFT()).text(it);
+                });
+                return g;
+            });
+
+            const climber = svg.append('circle').attr('r', 16).attr('cx', ondas[0].x + ondas[0].w / 2).attr('cy', ondas[0].topY - 24)
+                .attr('fill', PRIMARY()).attr('opacity', 0);
+
+            stepPlayer('ondas', 's13', {
+                total: 7, loopFrom: 3, interval: 1650,
+                render(n, dur, prev) {
+                    const active = n >= 3 ? (n - 3) % 3 : -1;
+                    stepGroups.forEach((g, j) => {
+                        g.transition().duration(dur).attr('opacity', j <= n ? 1 : 0);
+                        g.select('.tint').transition().duration(350).attr('opacity', j === active ? 0.24 : 0.08);
+                    });
+                    syncPills('ondas-pill', 3, active);
+                    if (active < 0) { climber.transition().duration(dur).attr('opacity', 0); return; }
+                    const target = ondas[active];
+                    const wrap = prev === 6 && n === 3;
+                    climber.interrupt().attr('opacity', 1).attr('fill', target.col)
+                        .transition().duration(wrap ? 0 : 750).ease(d3.easeBounceOut)
+                        .attr('cx', target.x + target.w / 2).attr('cy', target.topY - 24);
+                }
+            });
+        })();
+
+        // ============================================================
+        // S14: BSC DE TI (Hub Central respirando + pulsos para os 4 Quadrantes)
+        // ============================================================
+        (function () {
+            const svg = d3.select('#bsc-svg');
+            svg.selectAll('*').remove();
+
+            const cx = 640, cy = 360;
+            const quads = [
+                { x: 255, y: 175, col: PRIMARY(), title: '1. Contribuição ao Negócio', m1: '• Orçamento em OE1..OE4 ≥ 60%', m2: '• Projetos no prazo/custo ≥ 70%', m3: '• Economia com compras unificadas' },
+                { x: 1025, y: 175, col: ACCENT3(), title: '2. Orientação ao Usuário', m1: '• Disponibilidade crítica ≥ 99,9%', m2: '• Satisfação clínica/cidadão ≥ 4,0', m3: '• Resolução no 1º contato ≥ 45%' },
+                { x: 255, y: 545, col: ACCENT2(), title: '3. Excelência Operacional', m1: '• Mudanças c/ incidente ≤ 5%', m2: '• Contas órfãs ou divididas = 0', m3: '• Cumprimento SLA e MTTR na meta' },
+                { x: 1025, y: 545, col: ACCENT4(), title: '4. Orientação para o Futuro', m1: '• Teste trimestral de backup/RTO', m2: '• Capacitação equipe ≥ 40 h/ano', m3: '• Integração LabVida / Cadastro único' }
+            ];
+
+            const edges = quads.map(q => svg.append('line')
+                .attr('x1', cx).attr('y1', cy).attr('x2', q.x).attr('y2', q.y)
+                .attr('stroke', q.col).attr('stroke-width', 3).attr('stroke-dasharray', '8,6').attr('opacity', 0));
+
+            const qCards = quads.map(q => {
+                const g = svg.append('g').attr('transform', `translate(${q.x},${q.y})`).attr('opacity', 0);
+                g.append('rect').attr('x', -210).attr('y', -105).attr('width', 420).attr('height', 210).attr('rx', 20)
+                    .attr('fill', CARDBG()).attr('stroke', q.col).attr('stroke-width', 3);
+                g.append('rect').attr('class', 'tint').attr('x', -210).attr('y', -105).attr('width', 420).attr('height', 210).attr('rx', 20)
+                    .attr('fill', q.col).attr('opacity', 0.08);
+                g.append('text').attr('y', -58).attr('text-anchor', 'middle').attr('font-size', 20).attr('font-weight', '900')
+                    .attr('fill', q.col).text(q.title);
+                [q.m1, q.m2, q.m3].forEach((m, mi) => {
+                    g.append('text').attr('x', -182).attr('y', -10 + mi * 36).attr('font-size', 16).attr('font-weight', '600')
+                        .attr('fill', TEXT()).text(m);
+                });
+                return g;
+            });
+
+            const hub = svg.append('g').attr('transform', `translate(${cx},${cy})`);
+            const hubHalo = hub.append('circle').attr('r', 98).attr('fill', PRIMARY()).attr('opacity', 0.16);
+            hub.append('circle').attr('r', 84).attr('fill', CARDBG()).attr('stroke', PRIMARY()).attr('stroke-width', 4);
+            hub.append('text').attr('y', -12).attr('text-anchor', 'middle').attr('font-size', 22).attr('font-weight', '900')
+                .attr('fill', TEXT()).text('BSC de TI');
+            hub.append('text').attr('y', 16).attr('text-anchor', 'middle').attr('font-size', 14).attr('font-weight', '700')
+                .attr('fill', PRIMARY()).text('Van Grembergen');
+            hub.append('text').attr('y', 38).attr('text-anchor', 'middle').attr('font-size', 12).attr('fill', TEXTSOFTER()).text('Valor + SGSI');
+
+            (function breatheHub() {
+                hubHalo.transition().duration(1800).attr('r', 114).attr('opacity', 0.28)
+                    .transition().duration(1800).attr('r', 96).attr('opacity', 0.14).on('end', breatheHub);
+            })();
+
+            stepPlayer('bsc', 's14', {
+                total: 7, loopFrom: 3, interval: 1450,
+                render(n, dur) {
+                    const active = n >= 3 ? (n - 3) % 4 : -1;
+                    qCards.forEach((c, j) => {
+                        const vis = (n >= 1 && j < 2) || (n >= 2);
+                        c.transition().duration(dur).attr('opacity', vis ? 1 : 0);
+                        c.select('.tint').transition().duration(350).attr('opacity', j === active ? 0.25 : 0.08);
+                    });
+                    edges.forEach((e, j) => {
+                        const vis = (n >= 1 && j < 2) || (n >= 2);
+                        e.transition().duration(dur).attr('opacity', vis ? 0.75 : 0);
+                    });
+                    syncPills('bsc-pill', 4, active);
+                    if (active < 0) return;
+                    const q = quads[active];
+                    svg.append('circle').attr('r', 9).attr('cx', cx).attr('cy', cy).attr('fill', q.col)
+                        .transition().duration(700).ease(d3.easeCubicOut).attr('cx', q.x).attr('cy', q.y)
+                        .transition().duration(250).attr('r', 20).attr('opacity', 0).remove();
+                }
+            });
+        })();
+
+        // ============================================================
+        // Triggers por Viewport + Loops de Grades/Tabelas ([data-ciclo])
+        // ============================================================
+        function setupAnimationTriggers() {
+            const obs = new IntersectionObserver(entries => {
+                entries.forEach(e => {
+                    if (!e.isIntersecting) return;
+                    const id = e.target.id;
+                    if (id === 's1') { animCapa(); animMarca(); }
+                    else if (PLAYERS[id]) PLAYERS[id].replay();
+                });
+            }, { threshold: 0.25 });
+            document.querySelectorAll('body > section').forEach(s => obs.observe(s));
+        }
+
+        document.querySelectorAll('[data-ciclo]').forEach(box => {
+            const itens = Array.from(box.querySelectorAll('[data-item]'));
+            if (!itens.length) return;
+            let k = 0;
+            itens[0].classList.add('on');
+            setInterval(() => {
+                itens.forEach(i => i.classList.remove('on'));
+                k = (k + 1) % itens.length;
+                itens[k].classList.add('on');
+            }, 1700);
+        });
+
+        // Atalhos do apresentador: Espaço avança passo, B (ou Shift+Espaço) volta passo
+        function secaoVisivel() {
+            const vh = window.innerHeight;
+            let melhor = null, pior = 1e9;
+            document.querySelectorAll('body > section').forEach(s => {
+                const r = s.getBoundingClientRect();
+                const d = Math.abs((r.top + r.bottom) / 2 - vh / 2);
+                if (r.bottom > 0 && r.top < vh && d < pior) { pior = d; melhor = s; }
+            });
+            return melhor;
+        }
+
+        document.addEventListener('keydown', ev => {
+            if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+            const tag = ev.target && ev.target.tagName;
+            if (tag === 'BUTTON' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'A') return;
+            if (ev.key === ' ' || ev.key.toLowerCase() === 'b') {
+                const sec = secaoVisivel();
+                const pl = sec && PLAYERS[sec.id];
+                if (!pl) return;
+                ev.preventDefault();
+                if (ev.key === ' ' && !ev.shiftKey) pl.next(); else pl.prev();
+            } else if (ev.key.toLowerCase() === 't') {
+                const sec = secaoVisivel();
+                const c = sec && sec.querySelector('.cards-reveal');
+                if (!c) return;
+                ev.preventDefault();
+                c.classList.toggle('on');
+            }
+        });
+
+        const obsCartoes = new IntersectionObserver(es => es.forEach(en => {
+            if (!en.isIntersecting) {
+                const c = en.target.querySelector('.cards-reveal');
+                if (c) c.classList.remove('on');
+            }
+        }), { threshold: 0 });
+        document.querySelectorAll('body > section').forEach(s => {
+            if (s.querySelector('.cards-reveal')) obsCartoes.observe(s);
+        });
+
+        // ============================================================
+        // Quiz interativo
+        // ============================================================
+        document.querySelectorAll('.quiz').forEach(q => {
+            const certa = +q.dataset.certa, fb = q.querySelector('.quiz-fb'), opts = Array.from(q.querySelectorAll('.quiz-opt'));
+            const reset = () => {
+                q.classList.remove('respondido');
+                opts.forEach(o => o.classList.remove('certa', 'errada'));
+                fb.hidden = true;
+            };
+            opts.forEach((o, i) => o.addEventListener('click', () => {
+                if (q.classList.contains('respondido')) return;
+                q.classList.add('respondido');
+                o.classList.add(i === certa ? 'certa' : 'errada');
+                opts[certa].classList.add('certa');
+                fb.hidden = false;
+                fb.querySelector('.quiz-res').textContent = i === certa ? 'Exato! Decisão alinhada às duas normas.' : 'Atenção à pegadinha: veja a alternativa correta destacada.';
+            }));
+            q.querySelector('[data-act="retry"]').addEventListener('click', reset);
+            const sec = q.closest('section');
+            new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) reset(); }), { threshold: 0.05 }).observe(sec);
+        });
+
+        // ============================================================
+        // Captura de slides e exportação em PDF
+        // ============================================================
+        const capturas = new Map();
+        const HINT_PADRAO = document.getElementById('ink-hint').textContent;
+        const secoes = () => Array.from(document.querySelectorAll('body > section'));
+        function slideAtual() {
+            let melhor = 0, visMax = -1;
+            secoes().forEach((sec, i) => {
+                const r = sec.getBoundingClientRect();
+                const vis = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+                if (vis > visMax) { visMax = vis; melhor = i; }
+            });
+            return melhor;
+        }
+        function avisar(msg) {
+            const hint = document.getElementById('ink-hint');
+            hint.textContent = msg;
+            clearTimeout(avisar.t);
+            avisar.t = setTimeout(() => { hint.textContent = HINT_PADRAO; }, 2600);
+        }
+        async function capturarSlide() {
+            const i = slideAtual();
+            document.body.classList.add('capturando');
+            try {
+                const canvas = await html2canvas(secoes()[i], {
+                    scale: 1.5, useCORS: true, logging: false, backgroundColor: cssVar('--mira-bg')
+                });
+                capturas.set(secoes()[i], { w: canvas.width, h: canvas.height, img: canvas.toDataURL('image/jpeg', 0.92) });
+                avisar('Slide ' + (i + 1) + ' capturado · ' + capturas.size + ' no total');
+            } catch (e) {
+                avisar('Não foi possível capturar este slide');
+            } finally {
+                document.body.classList.remove('capturando');
+            }
+        }
+        function gerarPDF() {
+            if (!capturas.size) { avisar('Nenhum slide capturado: use o botão de câmera antes'); return; }
+            if (!window.jspdf) { avisar('Biblioteca de PDF não carregou: verifique a conexão'); return; }
+            const { jsPDF } = window.jspdf;
+            let pdf = null;
+            secoes().filter(sec => capturas.has(sec)).forEach(sec => {
+                const c = capturas.get(sec), orient = c.w > c.h ? 'l' : 'p';
+                if (!pdf) pdf = new jsPDF({ orientation: orient, unit: 'px', format: [c.w, c.h], compress: true });
+                else pdf.addPage([c.w, c.h], orient);
+                pdf.addImage(c.img, 'JPEG', 0, 0, c.w, c.h);
+            });
+            pdf.save('goti-projeto-integrado-itil4-iso27001-' + new Date().toISOString().slice(0, 10) + '.pdf');
+            avisar('PDF gerado com ' + capturas.size + ' slide(s)');
+        }
+        async function gerarPDFTudo() {
+            if (!window.jspdf) { avisar('Biblioteca de PDF não carregou: verifique a conexão'); return; }
+            const { jsPDF } = window.jspdf;
+            const todos = secoes();
+            const posicao = window.scrollY;
+            let pdf = null;
+            document.body.classList.add('capturando');
+            try {
+                for (let i = 0; i < todos.length; i++) {
+                    todos[i].scrollIntoView({ behavior: 'instant', block: 'start' });
+                    avisar('Gerando PDF: slide ' + (i + 1) + ' de ' + todos.length);
+                    await new Promise(r => setTimeout(r, 900));
+                    const canvas = await html2canvas(todos[i], {
+                        scale: 1.5, useCORS: true, logging: false, backgroundColor: cssVar('--mira-bg')
+                    });
+                    const w = canvas.width, h = canvas.height, orient = w > h ? 'l' : 'p';
+                    if (!pdf) pdf = new jsPDF({ orientation: orient, unit: 'px', format: [w, h], compress: true });
+                    else pdf.addPage([w, h], orient);
+                    pdf.addImage(canvas.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, w, h);
+                }
+                pdf.save('goti-projeto-integrado-completo-' + new Date().toISOString().slice(0, 10) + '.pdf');
+                avisar('PDF gerado com todos os ' + todos.length + ' slides');
+            } catch (e) {
+                avisar('Falha ao gerar o PDF completo');
+            } finally {
+                document.body.classList.remove('capturando');
+                window.scrollTo({ top: posicao, behavior: 'instant' });
+            }
+        }
+
+        // ============================================================
+        // Sistema de Anotação em Sala (Caneta P, Marca-texto M, Z, L, Esc)
+        // ============================================================
+        (function () {
+            const bar = document.getElementById('ink-bar');
+            const sections = Array.from(document.querySelectorAll('body > section'));
+            const layers = sections.map(sec => {
+                const cv = document.createElement('canvas');
+                cv.className = 'mira-ink'; sec.appendChild(cv);
+                return { sec, cv, ctx: cv.getContext('2d'), strokes: [], w: 0, h: 0 };
+            });
+            let tool = null, colorVar = '--mira-primary', cur = null, curLayer = null;
+            function size(L) { const r = L.sec.getBoundingClientRect(); L.w = r.width; L.h = r.height; L.cv.width = L.w; L.cv.height = L.h; }
+            function drawStroke(L, s) {
+                const c = L.ctx; c.save();
+                c.globalCompositeOperation = s.tool === 'marker' ? 'multiply' : 'source-over';
+                c.globalAlpha = s.tool === 'marker' ? 0.35 : 1;
+                c.strokeStyle = s.color; c.lineWidth = s.tool === 'marker' ? 22 : 3.5;
+                c.lineCap = 'round'; c.lineJoin = 'round'; c.beginPath();
+                s.pts.forEach((p, i) => { const x = p[0] * L.w, y = p[1] * L.h; if (i === 0) c.moveTo(x, y); else c.lineTo(x, y); });
+                if (s.pts.length === 1) c.lineTo(s.pts[0][0] * L.w + 0.1, s.pts[0][1] * L.h);
+                c.stroke(); c.restore();
+            }
+            function redraw(L) { L.ctx.clearRect(0, 0, L.w || 0, L.h || 0); L.strokes.forEach(s => drawStroke(L, s)); }
+            function resizeAll() { layers.forEach(L => { size(L); redraw(L); }); }
+            function currentLayer() { const y = window.innerHeight * 0.5; return layers.find(L => { const r = L.sec.getBoundingClientRect(); return r.top <= y && r.bottom >= y; }) || layers[0]; }
+            function setTool(t) { tool = (tool === t) ? null : t; document.body.classList.toggle('inking', !!tool); bar.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('on', b.dataset.tool === tool)); }
+            function setColor(v) { colorVar = v; bar.querySelectorAll('[data-color]').forEach(b => b.classList.toggle('on', b.dataset.color === v)); }
+            function act(a) {
+                const L = currentLayer();
+                if (a === 'undo') { L.strokes.pop(); redraw(L); }
+                if (a === 'clear') { L.strokes = []; redraw(L); }
+                if (a === 'clear-all') { layers.forEach(K => { K.strokes = []; redraw(K); }); }
+                if (a === 'off') { tool = 't'; setTool('t'); }
+                if (a === 'captura') capturarSlide();
+                if (a === 'branco') inserirSlideEmBranco();
+                if (a === 'pdf') gerarPDF();
+                if (a === 'pdfall') gerarPDFTudo();
+            }
+            function inserirSlideEmBranco() {
+                const atual = currentLayer(), idx = layers.indexOf(atual);
+                const sec = document.createElement('section');
+                sec.className = 'min-h-screen flex flex-col items-center justify-center px-6 pt-3 pb-6 relative overflow-hidden';
+                atual.sec.after(sec);
+                const cv = document.createElement('canvas'); cv.className = 'mira-ink'; sec.appendChild(cv);
+                const L = { sec, cv, ctx: cv.getContext('2d'), strokes: [] };
+                layers.splice(idx + 1, 0, L); ligar(L); size(L); redraw(L);
+                if (window.__observarSlide) window.__observarSlide(sec);
+                if (window.__atualizarSecoes) window.__atualizarSecoes();
+                sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                avisar('Slide em branco inserido após o slide ' + (idx + 1));
+            }
+            function ligar(L) {
+                L.cv.addEventListener('pointerdown', e => { if (!tool) return; e.preventDefault(); L.cv.setPointerCapture(e.pointerId); const r = L.cv.getBoundingClientRect(); cur = { tool, color: cssVar(colorVar), pts: [[(e.clientX - r.left) / L.w, (e.clientY - r.top) / L.h]] }; curLayer = L; L.strokes.push(cur); redraw(L); });
+                L.cv.addEventListener('pointermove', e => { if (!cur || curLayer !== L) return; const r = L.cv.getBoundingClientRect(); cur.pts.push([(e.clientX - r.left) / L.w, (e.clientY - r.top) / L.h]); redraw(L); });
+                const end = () => { cur = null; curLayer = null; };
+                L.cv.addEventListener('pointerup', end); L.cv.addEventListener('pointercancel', end);
+            }
+            layers.forEach(ligar);
+            bar.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+            bar.querySelectorAll('[data-color]').forEach(b => b.addEventListener('click', () => setColor(b.dataset.color)));
+            bar.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => act(b.dataset.act)));
+            document.addEventListener('keydown', e => {
+                if (e.ctrlKey || e.metaKey || e.altKey) return;
+                const k = e.key.toLowerCase();
+                if (k === 'p') setTool('pen');
+                else if (k === 'm') setTool('marker');
+                else if (k === 'z' && tool) act('undo');
+                else if (k === 'l' && tool) act('clear');
+                else if (e.key === 'Escape' && tool) act('off');
+            });
+            window.addEventListener('resize', resizeAll);
+            const ro = window.ResizeObserver ? new ResizeObserver(entries => entries.forEach(en => { const L = layers.find(K => K.sec === en.target); if (L) { size(L); redraw(L); } })) : null;
+            if (ro) layers.forEach(L => ro.observe(L.sec));
+            window.__observarSlide = sec => { if (ro) ro.observe(sec); };
+            if (document.fonts && document.fonts.ready) document.fonts.ready.then(resizeAll);
+            resizeAll(); setColor('--mira-primary');
+        })();
+
+        setupAnimationTriggers();
+        lucide.createIcons();
+
+        // ============================================================
+        // Navegação Card-a-Card (Setas, PageUp/Down, Home/End, F = Tela Cheia)
+        // ============================================================
+        (function () {
+            let cardSections = Array.from(document.querySelectorAll('body > section'));
+            window.__atualizarSecoes = () => { cardSections = Array.from(document.querySelectorAll('body > section')); };
+            if (cardSections.length === 0) return;
+            const progress = document.getElementById('mira-progress');
+            const nextBtn = document.getElementById('mira-next');
+            const nextIcon = document.getElementById('mira-next-icon');
+            const atBottom = () => (window.scrollY + window.innerHeight) >= (document.documentElement.scrollHeight - 100);
+            function currentIndex() {
+                const y = window.scrollY + window.innerHeight * 0.3;
+                let idx = -1;
+                for (let i = 0; i < cardSections.length; i++) { if (cardSections[i].offsetTop <= y) idx = i; }
+                return idx;
+            }
+            function goTo(i) {
+                const idx = Math.max(0, Math.min(cardSections.length - 1, i));
+                cardSections[idx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            window.addEventListener('scroll', () => {
+                const docH = document.documentElement.scrollHeight - window.innerHeight;
+                progress.style.width = (docH > 0 ? (window.scrollY / docH) * 100 : 0) + '%';
+                nextBtn.classList.toggle('visible', window.scrollY > 300);
+                nextIcon.setAttribute('data-lucide', atBottom() ? 'chevron-up' : 'chevron-down');
+                lucide.createIcons();
+            });
+            nextBtn.addEventListener('click', () => {
+                if (atBottom()) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+                goTo(currentIndex() + 1);
+            });
+            document.addEventListener('keydown', e => {
+                if (['ArrowRight', 'ArrowDown', 'PageDown'].includes(e.key)) { e.preventDefault(); goTo(currentIndex() + 1); }
+                else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); const idx = currentIndex(); if (idx <= 0) window.scrollTo({ top: 0, behavior: 'smooth' }); else goTo(idx - 1); }
+                else if (e.key === 'Home') { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+                else if (e.key === 'End') { e.preventDefault(); goTo(cardSections.length - 1); }
+                else if (e.key.toLowerCase() === 'f') { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+            });
+        })();
+    </script>
+</body>
+
+</html>
